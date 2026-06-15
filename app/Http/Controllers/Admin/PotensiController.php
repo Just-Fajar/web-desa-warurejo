@@ -265,6 +265,7 @@ class PotensiController extends Controller
         try {
             $foto = PotensiDesaFoto::findOrFail($id);
             Storage::disk('public')->delete($foto->foto);
+            $foto->delete();
             // Clear cache
             Cache::forget('home.potensi');
             Cache::forget('home.total_potensi');

@@ -12,7 +12,6 @@ use App\Http\Controllers\Admin\StrukturOrganisasiController;
 use App\Http\Controllers\Public\BeritaController;
 use App\Http\Controllers\Public\GaleriController;
 use App\Http\Controllers\Public\HomeController;
-use App\Http\Controllers\Public\KontakController;
 use App\Http\Controllers\Public\PengaduanController;
 use App\Http\Controllers\Public\PotensiController;
 use App\Http\Controllers\Public\ProfilController;
@@ -79,9 +78,6 @@ Route::prefix('galeri')->name('galeri.')->middleware('throttle:public-pages')->g
     Route::get('/', [GaleriController::class, 'index'])->name('index');
 });
 
-Route::prefix('kontak')->name('kontak.')->middleware('throttle:public-pages')->group(function () {
-    Route::get('/', [KontakController::class, 'index'])->name('index');
-});
 
 // Publikasi Routes
 Route::prefix('publikasi')->name('publikasi.')->middleware('throttle:public-pages')->group(function () {

@@ -105,13 +105,6 @@ class SitemapController extends Controller
                 ->setPriority(0.7)
         );
 
-        // Kontak
-        $sitemap->add(
-            Url::create(route('kontak.index'))
-                ->setLastModificationDate(now())
-                ->setChangeFrequency(Url::CHANGE_FREQUENCY_MONTHLY)
-                ->setPriority(0.7)
-        );
 
         return response($sitemap->render(), 200, [
             'Content-Type' => 'application/xml',
