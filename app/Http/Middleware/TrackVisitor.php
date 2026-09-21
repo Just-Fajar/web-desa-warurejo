@@ -62,10 +62,9 @@ class TrackVisitor
                 $this->updateDailyStats($today, true);
             } else {
                 // Update last visit dan increment visit_count
-                $visitor->update([
+                $visitor->increment('visit_count', 1, [
                     'last_visit_at' => now(),
                     'page_url' => $request->fullUrl(),
-                    'visit_count' => DB::raw('visit_count + 1'),
                 ]);
                 $this->updateDailyStats($today, false);
             }

@@ -108,12 +108,18 @@ class HomeController extends Controller
 
         $structuredData = SEOHelper::getOrganizationSchema();
 
+        // Cache active SOTK list for 1 day (86400 seconds)
+        $sotkList = Cache::remember('home.sotk_list', 86400, function () {
+            return \App\Models\StrukturOrganisasi::active()->ordered()->take(4)->get();
+        });
+
         // Kirim data ke view
         return view('public.home', compact(
             'profil',
             'latest_berita',
             'potensi',
             'galeri',
+            'sotkList',
             'totalBerita',
             'totalPotensi',
             'totalGaleri',

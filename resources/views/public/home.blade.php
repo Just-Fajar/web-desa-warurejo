@@ -5,31 +5,224 @@
 @section('content')
 
 
-    <!-- Hero + Navbar dalam satu section -->
+    <!-- Hero + Navbar dalam satu section dengan Dynamic Background & Text Slideshow -->
     <section
-        class="relative flex flex-col justify-center items-center bg-cover bg-center bg-no-repeat min-h-screen text-white"
-        style="background-image: url('{{ asset('images/logo-web-desa.webp') }}');">
+        x-data="{
+            activeSlide: 0,
+            totalSlides: 5,
+            init() {
+                setInterval(() => {
+                    this.activeSlide = (this.activeSlide + 1) % this.totalSlides;
+                }, 4000);
+            },
+            nextSlide() {
+                this.activeSlide = (this.activeSlide + 1) % this.totalSlides;
+            },
+            prevSlide() {
+                this.activeSlide = (this.activeSlide - 1 + this.totalSlides) % this.totalSlides;
+            },
+            goToSlide(index) {
+                this.activeSlide = index;
+            }
+        }"
+        class="relative flex flex-col justify-center items-center min-h-screen text-white select-none overflow-hidden bg-gray-950">
 
+        <!-- Background Image Slideshow Layer (Berganti Sesuai Slide) -->
+        <div class="absolute inset-0 z-0">
+            <!-- Slide 0 Background: Selamat Datang (Gambar Sawah Asli) -->
+            <div x-show="activeSlide === 0"
+                 x-transition:enter="transition ease-out duration-1000 transform"
+                 x-transition:enter-start="opacity-0 scale-105"
+                 x-transition:enter-end="opacity-100 scale-100"
+                 x-transition:leave="transition ease-in duration-700 transform absolute inset-0"
+                 x-transition:leave-start="opacity-100 scale-100"
+                 x-transition:leave-end="opacity-0 scale-105"
+                 class="absolute inset-0 bg-cover bg-center bg-no-repeat"
+                 style="background-image: url('{{ asset('images/logo-web-desa.webp') }}');">
+            </div>
 
-        <!-- Overlay agar teks dan navbar kontras -->
-        <div class="absolute inset-0 bg-black/40"></div>
+            <!-- Slide 1 Background: Berita Terkini Desa -->
+            <div x-show="activeSlide === 1"
+                 x-transition:enter="transition ease-out duration-1000 transform"
+                 x-transition:enter-start="opacity-0 scale-105"
+                 x-transition:enter-end="opacity-100 scale-100"
+                 x-transition:leave="transition ease-in duration-700 transform absolute inset-0"
+                 x-transition:leave-start="opacity-100 scale-100"
+                 x-transition:leave-end="opacity-0 scale-105"
+                 class="absolute inset-0 bg-cover bg-center bg-no-repeat"
+                 style="background-image: url('{{ optional(optional($latest_berita)->first())->gambar_utama_url ?? asset('images/pemandangan-alam.webp') }}');">
+            </div>
+
+            <!-- Slide 2 Background: Potensi Desa -->
+            <div x-show="activeSlide === 2"
+                 x-transition:enter="transition ease-out duration-1000 transform"
+                 x-transition:enter-start="opacity-0 scale-105"
+                 x-transition:enter-end="opacity-100 scale-100"
+                 x-transition:leave="transition ease-in duration-700 transform absolute inset-0"
+                 x-transition:leave-start="opacity-100 scale-100"
+                 x-transition:leave-end="opacity-0 scale-105"
+                 class="absolute inset-0 bg-cover bg-center bg-no-repeat"
+                 style="background-image: url('{{ optional(optional($potensi)->first())->gambar_url ?? asset('images/pemandangan-alam.webp') }}');">
+            </div>
+
+            <!-- Slide 3 Background: Galeri Dokumentasi -->
+            <div x-show="activeSlide === 3"
+                 x-transition:enter="transition ease-out duration-1000 transform"
+                 x-transition:enter-start="opacity-0 scale-105"
+                 x-transition:enter-end="opacity-100 scale-100"
+                 x-transition:leave="transition ease-in duration-700 transform absolute inset-0"
+                 x-transition:leave-start="opacity-100 scale-100"
+                 x-transition:leave-end="opacity-0 scale-105"
+                 class="absolute inset-0 bg-cover bg-center bg-no-repeat"
+                 style="background-image: url('{{ optional(optional($galeri)->first())->gambar_url ?? asset('images/pemandangan-alam.webp') }}');">
+            </div>
+
+            <!-- Slide 4 Background: SOTK Perangkat Desa -->
+            <div x-show="activeSlide === 4"
+                 x-transition:enter="transition ease-out duration-1000 transform"
+                 x-transition:enter-start="opacity-0 scale-105"
+                 x-transition:enter-end="opacity-100 scale-100"
+                 x-transition:leave="transition ease-in duration-700 transform absolute inset-0"
+                 x-transition:leave-start="opacity-100 scale-100"
+                 x-transition:leave-end="opacity-0 scale-105"
+                 class="absolute inset-0 bg-cover bg-center bg-no-repeat"
+                 style="background-image: url('{{ asset('images/gambar sotk.jpg') }}');">
+            </div>
+
+            <!-- Overlay agar teks dan navbar kontras & selalu mudah dibaca -->
+            <div class="absolute inset-0 bg-black/45 z-10"></div>
+        </div>
 
         <!-- Navbar dimasukkan di sini -->
         <div class="absolute top-0 left-0 w-full z-20">
             @include('public.partials.navbar')
         </div>
 
+        <!-- Hero Text Container (Slideshow) -->
+        <div class="relative z-20 container mx-auto px-4 py-24 text-center text-white scroll-reveal">
+            
+            <!-- Slide 0: Selamat Datang (Sesuai Gambar 1) -->
+            <div x-show="activeSlide === 0"
+                 x-transition:enter="transition ease-out duration-500 transform"
+                 x-transition:enter-start="opacity-0 translate-y-2"
+                 x-transition:enter-end="opacity-100 translate-y-0"
+                 x-transition:leave="transition ease-in duration-300 transform absolute inset-x-0"
+                 x-transition:leave-start="opacity-100"
+                 x-transition:leave-end="opacity-0 -translate-y-2">
+                <h1 class="text-4xl md:text-5xl font-bold mb-4 drop-shadow-md">
+                    Selamat Datang di Website Resmi {{ $profil->nama_desa }}
+                </h1>
+                <p class="text-lg md:text-xl text-white font-normal drop-shadow-sm">
+                    Kecamatan Balerejo, Kabupaten Madiun
+                </p>
+            </div>
 
-        <!-- Hero Text -->
-        <div class="relative z-10 container mx-auto px-4 py-24 text-center text-white scroll-reveal">
+            <!-- Slide 1: Berita Terkini -->
+            <div x-show="activeSlide === 1"
+                 x-transition:enter="transition ease-out duration-500 transform"
+                 x-transition:enter-start="opacity-0 translate-y-2"
+                 x-transition:enter-end="opacity-100 translate-y-0"
+                 x-transition:leave="transition ease-in duration-300 transform absolute inset-x-0"
+                 x-transition:leave-start="opacity-100"
+                 x-transition:leave-end="opacity-0 -translate-y-2">
+                <h1 class="text-4xl md:text-5xl font-bold mb-4 drop-shadow-md">
+                    Berita & Kabar Terkini {{ $profil->nama_desa }}
+                </h1>
+                <p class="text-lg md:text-xl text-white font-normal mb-6 drop-shadow-sm">
+                    Informasi dan Perkembangan Terbaru Seputar Desa Warurejo
+                </p>
+                <a href="{{ route('berita.index') }}" class="inline-flex items-center gap-2 px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-full transition-all shadow-md text-sm md:text-base">
+                    Lihat Berita Desa
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                </a>
+            </div>
 
-            <h1 class="text-4xl md:text-5xl font-bold mb-4">
-                Selamat Datang di Website Resmi {{ $profil->nama_desa }}
-            </h1>
-            <h1 class="text-lg md:text-xl text-white">
-                Kecamatan Balerejo, Kabupaten Madiun
-            </h1>
+            <!-- Slide 2: Potensi Desa -->
+            <div x-show="activeSlide === 2"
+                 x-transition:enter="transition ease-out duration-500 transform"
+                 x-transition:enter-start="opacity-0 translate-y-2"
+                 x-transition:enter-end="opacity-100 translate-y-0"
+                 x-transition:leave="transition ease-in duration-300 transform absolute inset-x-0"
+                 x-transition:leave-start="opacity-100"
+                 x-transition:leave-end="opacity-0 -translate-y-2">
+                <h1 class="text-4xl md:text-5xl font-bold mb-4 drop-shadow-md">
+                    Potensi & Keunggulan {{ $profil->nama_desa }}
+                </h1>
+                <p class="text-lg md:text-xl text-white font-normal mb-6 drop-shadow-sm">
+                    Pertanian, Pariwisata, UMKM & Produk Lokal Desa
+                </p>
+                <a href="{{ route('potensi.index') }}" class="inline-flex items-center gap-2 px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-full transition-all shadow-md text-sm md:text-base">
+                    Jelajahi Potensi Desa
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                </a>
+            </div>
+
+            <!-- Slide 3: Galeri Kegiatan -->
+            <div x-show="activeSlide === 3"
+                 x-transition:enter="transition ease-out duration-500 transform"
+                 x-transition:enter-start="opacity-0 translate-y-2"
+                 x-transition:enter-end="opacity-100 translate-y-0"
+                 x-transition:leave="transition ease-in duration-300 transform absolute inset-x-0"
+                 x-transition:leave-start="opacity-100"
+                 x-transition:leave-end="opacity-0 -translate-y-2">
+                <h1 class="text-4xl md:text-5xl font-bold mb-4 drop-shadow-md">
+                    Galeri Dokumentasi Desa Warurejo
+                </h1>
+                <p class="text-lg md:text-xl text-white font-normal mb-6 drop-shadow-sm">
+                    Merekam Momen Kegiatan, Budaya & Pembangunan Desa
+                </p>
+                <a href="{{ route('galeri.index') }}" class="inline-flex items-center gap-2 px-6 py-2.5 bg-purple-600 hover:bg-purple-500 text-white font-semibold rounded-full transition-all shadow-md text-sm md:text-base">
+                    Lihat Galeri Foto
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                </a>
+            </div>
+
+            <!-- Slide 4: SOTK -->
+            <div x-show="activeSlide === 4"
+                 x-transition:enter="transition ease-out duration-500 transform"
+                 x-transition:enter-start="opacity-0 translate-y-2"
+                 x-transition:enter-end="opacity-100 translate-y-0"
+                 x-transition:leave="transition ease-in duration-300 transform absolute inset-x-0"
+                 x-transition:leave-start="opacity-100"
+                 x-transition:leave-end="opacity-0 -translate-y-2">
+                <h1 class="text-4xl md:text-5xl font-bold mb-4 drop-shadow-md">
+                    Struktur Organisasi & Perangkat Desa
+                </h1>
+                <p class="text-lg md:text-xl text-white font-normal mb-6 drop-shadow-sm">
+                    Pemerintahan & Pelayanan Masyarakat Desa Warurejo (SOTK)
+                </p>
+                <a href="{{ route('profil.struktur-organisasi') }}" class="inline-flex items-center gap-2 px-6 py-2.5 bg-teal-600 hover:bg-teal-500 text-white font-semibold rounded-full transition-all shadow-md text-sm md:text-base">
+                    Lihat Struktur SOTK
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                </a>
+            </div>
+
         </div>
+
+        <!-- Tombol Panah Kiri & Kanan (Navigasi Slider) -->
+        <button @click="prevSlide()" 
+                type="button" 
+                aria-label="Slide Sebelumnya" 
+                class="absolute left-4 top-1/2 -translate-y-1/2 z-30 p-2.5 rounded-full bg-black/30 hover:bg-black/60 text-white/80 hover:text-white transition-all backdrop-blur-xs cursor-pointer">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+
+        <button @click="nextSlide()" 
+                type="button" 
+                aria-label="Slide Selanjutnya" 
+                class="absolute right-4 top-1/2 -translate-y-1/2 z-30 p-2.5 rounded-full bg-black/30 hover:bg-black/60 text-white/80 hover:text-white transition-all backdrop-blur-xs cursor-pointer">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+        </button>
+
+        <!-- Indicator Dots di Bawah Hero (Dinamis Warna per Slide) -->
+        <div class="absolute bottom-8 z-30 flex items-center justify-center gap-2">
+            <button @click="goToSlide(0)" type="button" :class="activeSlide === 0 ? 'bg-sky-400 w-8' : 'bg-white/50 w-2 hover:bg-white'" class="h-2 rounded-full transition-all duration-300 cursor-pointer" title="Selamat Datang"></button>
+            <button @click="goToSlide(1)" type="button" :class="activeSlide === 1 ? 'bg-blue-400 w-8' : 'bg-white/50 w-2 hover:bg-white'" class="h-2 rounded-full transition-all duration-300 cursor-pointer" title="Berita"></button>
+            <button @click="goToSlide(2)" type="button" :class="activeSlide === 2 ? 'bg-emerald-400 w-8' : 'bg-white/50 w-2 hover:bg-white'" class="h-2 rounded-full transition-all duration-300 cursor-pointer" title="Potensi"></button>
+            <button @click="goToSlide(3)" type="button" :class="activeSlide === 3 ? 'bg-purple-400 w-8' : 'bg-white/50 w-2 hover:bg-white'" class="h-2 rounded-full transition-all duration-300 cursor-pointer" title="Galeri"></button>
+            <button @click="goToSlide(4)" type="button" :class="activeSlide === 4 ? 'bg-teal-400 w-8' : 'bg-white/50 w-2 hover:bg-white'" class="h-2 rounded-full transition-all duration-300 cursor-pointer" title="SOTK"></button>
+        </div>
+
     </section>
 
 
@@ -405,42 +598,65 @@
                 ];
 
                 $galeriDisplay = [];
-                // Melacak gambar yang sudah dipakai agar tidak diulang
                 $usedIds = [];
+                $matches = [];
 
-                foreach ($kategoriList as $index => $kat) {
-                    // Coba cocokan kategori/judul dengan kata kunci (Kegiatan, Pembangunan, dll)
+                // Pass 1: Strict match by category
+                foreach ($kategoriList as $kat) {
                     $matched = $galeri->first(function ($item) use ($kat, $usedIds) {
-                        if (in_array($item->id ?? $item->id_galeri ?? -1, $usedIds))
+                        if (in_array($item->id ?? $item->id_galeri ?? -1, $usedIds)) {
                             return false;
-                        if ($kat['nama'] === 'Lainnya')
-                            return false;
-
-                        $search = strtolower(($item->kategori ?? '') . ' ' . strtolower($item->judul ?? ''));
-                        $katLower = strtolower($kat['nama']);
-                        $katWord = explode(' ', $katLower)[0];
-
-                        return str_contains($search, $katLower) || str_contains($search, $katWord);
+                        }
+                        return strtolower($item->kategori ?? '') === strtolower($kat['nama']);
                     });
 
-                    // Jika tidak ada yang cocok, ambil gambar galeri pertama yang belum terpakai
-                    if (!$matched) {
-                        $matched = $galeri->first(function ($item) use ($usedIds) {
-                            return !in_array($item->id ?? $item->id_galeri ?? -1, $usedIds);
-                        });
-                    }
-
                     if ($matched) {
+                        $matches[$kat['nama']] = $matched;
                         $usedIds[] = $matched->id ?? $matched->id_galeri ?? -1;
                     }
+                }
 
-                    $galeriDisplay[] = [
-                        'kategori' => $kat['nama'],
-                        'desc' => $kat['desc'],
-                        'color' => $kat['color'],
-                        'image' => $matched ? $matched->gambar_url : asset('images/logo-web-desa.webp'),
-                        'judul' => $matched ? ($matched->judul ?? $kat['nama']) : $kat['nama']
-                    ];
+                // Pass 2: Fallback matching (only for categories that didn't get matched in Pass 1)
+                foreach ($kategoriList as $kat) {
+                    if (isset($matches[$kat['nama']])) {
+                        continue;
+                    }
+
+                    $matched = $galeri->first(function ($item) use ($usedIds) {
+                        return !in_array($item->id ?? $item->id_galeri ?? -1, $usedIds);
+                    });
+
+                    if ($matched) {
+                        $matches[$kat['nama']] = $matched;
+                        $usedIds[] = $matched->id ?? $matched->id_galeri ?? -1;
+                    }
+                }
+
+                // Construct final display list (only show categories that have items in the database)
+                foreach ($kategoriList as $kat) {
+                    $matched = $matches[$kat['nama']] ?? null;
+                    if ($matched) {
+                        $galeriDisplay[] = [
+                            'kategori' => $kat['nama'],
+                            'desc' => $kat['desc'],
+                            'color' => $kat['color'],
+                            'image' => $matched->gambar_url,
+                            'judul' => $matched->judul ?? $kat['nama']
+                        ];
+                    }
+                }
+
+                // Fallback: If no categories have matched items (e.g. database is empty), show all categories
+                if (empty($galeriDisplay)) {
+                    foreach ($kategoriList as $kat) {
+                        $galeriDisplay[] = [
+                            'kategori' => $kat['nama'],
+                            'desc' => $kat['desc'],
+                            'color' => $kat['color'],
+                            'image' => asset('images/logo-web-desa.webp'),
+                            'judul' => $kat['nama']
+                        ];
+                    }
                 }
             @endphp
 
