@@ -28,7 +28,7 @@ class ApiResponse
             'message' => $message,
         ];
 
-        if (!empty($errors)) {
+        if (! empty($errors)) {
             $response['errors'] = $errors;
         }
 
@@ -38,7 +38,7 @@ class ApiResponse
     public static function paginate(LengthAwarePaginator $paginator, ?string $resourceClass = null, string $message = 'Request successful'): JsonResponse
     {
         $items = $paginator->getCollection();
-        
+
         if ($resourceClass) {
             $items = $resourceClass::collection($items);
         }
@@ -48,7 +48,7 @@ class ApiResponse
             'message' => $message,
             'data' => $items,
         ];
-        
+
         $response['meta'] = [
             'current_page' => $paginator->currentPage(),
             'last_page' => $paginator->lastPage(),

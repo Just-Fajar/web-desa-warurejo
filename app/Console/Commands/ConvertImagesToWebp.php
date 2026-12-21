@@ -11,8 +11,8 @@ use App\Models\Publikasi;
 use App\Models\StrukturOrganisasi;
 use App\Services\ImageCompressionService;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 class ConvertImagesToWebp extends Command
 {
@@ -47,7 +47,7 @@ class ConvertImagesToWebp extends Command
     public function handle()
     {
         $this->info('Starting WebP conversion for all database-tracked images...');
-        
+
         $totalConverted = 0;
         $totalSkipped = 0;
         $totalFailed = 0;
@@ -60,9 +60,13 @@ class ConvertImagesToWebp extends Command
         } else {
             $this->withProgressBar($beritas, function ($berita) use (&$totalConverted, &$totalSkipped, &$totalFailed) {
                 $result = $this->convertField($berita, 'gambar_utama', 'berita');
-                if ($result === true) $totalConverted++;
-                elseif ($result === false) $totalFailed++;
-                else $totalSkipped++;
+                if ($result === true) {
+                    $totalConverted++;
+                } elseif ($result === false) {
+                    $totalFailed++;
+                } else {
+                    $totalSkipped++;
+                }
             });
             $this->newLine();
         }
@@ -75,9 +79,13 @@ class ConvertImagesToWebp extends Command
         } else {
             $this->withProgressBar($potensis, function ($potensi) use (&$totalConverted, &$totalSkipped, &$totalFailed) {
                 $result = $this->convertField($potensi, 'gambar', 'potensi');
-                if ($result === true) $totalConverted++;
-                elseif ($result === false) $totalFailed++;
-                else $totalSkipped++;
+                if ($result === true) {
+                    $totalConverted++;
+                } elseif ($result === false) {
+                    $totalFailed++;
+                } else {
+                    $totalSkipped++;
+                }
             });
             $this->newLine();
         }
@@ -90,9 +98,13 @@ class ConvertImagesToWebp extends Command
         } else {
             $this->withProgressBar($potensiFotos, function ($foto) use (&$totalConverted, &$totalSkipped, &$totalFailed) {
                 $result = $this->convertField($foto, 'foto', 'potensi');
-                if ($result === true) $totalConverted++;
-                elseif ($result === false) $totalFailed++;
-                else $totalSkipped++;
+                if ($result === true) {
+                    $totalConverted++;
+                } elseif ($result === false) {
+                    $totalFailed++;
+                } else {
+                    $totalSkipped++;
+                }
             });
             $this->newLine();
         }
@@ -105,9 +117,13 @@ class ConvertImagesToWebp extends Command
         } else {
             $this->withProgressBar($galeris, function ($galeri) use (&$totalConverted, &$totalSkipped, &$totalFailed) {
                 $result = $this->convertField($galeri, 'gambar', 'galeri');
-                if ($result === true) $totalConverted++;
-                elseif ($result === false) $totalFailed++;
-                else $totalSkipped++;
+                if ($result === true) {
+                    $totalConverted++;
+                } elseif ($result === false) {
+                    $totalFailed++;
+                } else {
+                    $totalSkipped++;
+                }
             });
             $this->newLine();
         }
@@ -120,9 +136,13 @@ class ConvertImagesToWebp extends Command
         } else {
             $this->withProgressBar($galeriImages, function ($galeriImage) use (&$totalConverted, &$totalSkipped, &$totalFailed) {
                 $result = $this->convertField($galeriImage, 'image_path', 'galeri');
-                if ($result === true) $totalConverted++;
-                elseif ($result === false) $totalFailed++;
-                else $totalSkipped++;
+                if ($result === true) {
+                    $totalConverted++;
+                } elseif ($result === false) {
+                    $totalFailed++;
+                } else {
+                    $totalSkipped++;
+                }
             });
             $this->newLine();
         }
@@ -135,9 +155,13 @@ class ConvertImagesToWebp extends Command
         } else {
             $this->withProgressBar($strukturs, function ($struktur) use (&$totalConverted, &$totalSkipped, &$totalFailed) {
                 $result = $this->convertField($struktur, 'foto', 'struktur_organisasi');
-                if ($result === true) $totalConverted++;
-                elseif ($result === false) $totalFailed++;
-                else $totalSkipped++;
+                if ($result === true) {
+                    $totalConverted++;
+                } elseif ($result === false) {
+                    $totalFailed++;
+                } else {
+                    $totalSkipped++;
+                }
             });
             $this->newLine();
         }
@@ -150,9 +174,13 @@ class ConvertImagesToWebp extends Command
         } else {
             $this->withProgressBar($publikasis, function ($publikasi) use (&$totalConverted, &$totalSkipped, &$totalFailed) {
                 $result = $this->convertField($publikasi, 'thumbnail', 'publikasi');
-                if ($result === true) $totalConverted++;
-                elseif ($result === false) $totalFailed++;
-                else $totalSkipped++;
+                if ($result === true) {
+                    $totalConverted++;
+                } elseif ($result === false) {
+                    $totalFailed++;
+                } else {
+                    $totalSkipped++;
+                }
             });
             $this->newLine();
         }
@@ -180,7 +208,7 @@ class ConvertImagesToWebp extends Command
     {
         $oldPath = $model->$field;
 
-        if (!$oldPath) {
+        if (! $oldPath) {
             return null;
         }
 
@@ -189,8 +217,9 @@ class ConvertImagesToWebp extends Command
             return null;
         }
 
-        if (!Storage::disk('public')->exists($oldPath)) {
+        if (! Storage::disk('public')->exists($oldPath)) {
             Log::warning("File not found in storage: {$oldPath}");
+
             return null;
         }
 
@@ -206,9 +235,11 @@ class ConvertImagesToWebp extends Command
             Storage::disk('public')->delete($oldPath);
 
             Log::info("Converted {$oldPath} to {$newPath} and updated database.");
+
             return true;
         } catch (\Exception $e) {
-            Log::error("Failed to convert image {$oldPath}: " . $e->getMessage());
+            Log::error("Failed to convert image {$oldPath}: ".$e->getMessage());
+
             return false;
         }
     }

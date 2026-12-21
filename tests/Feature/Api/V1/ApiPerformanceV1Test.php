@@ -3,11 +3,11 @@
 namespace Tests\Feature\Api\V1;
 
 use App\Models\Berita;
-use App\Models\PotensiDesa;
-use App\Models\Galeri;
-use App\Models\Publikasi;
-use App\Models\ProfilDesa;
 use App\Models\DailyVisitorStat;
+use App\Models\Galeri;
+use App\Models\PotensiDesa;
+use App\Models\ProfilDesa;
+use App\Models\Publikasi;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
@@ -19,7 +19,7 @@ class ApiPerformanceV1Test extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        
+
         // Initialize default seed data
         ProfilDesa::factory()->warurejo()->create();
     }
@@ -44,7 +44,7 @@ class ApiPerformanceV1Test extends TestCase
     public function test_api_version_middleware_warns_deprecation_for_old_header()
     {
         $response = $this->withHeaders([
-            'X-API-Version' => '0.9.0'
+            'X-API-Version' => '0.9.0',
         ])->getJson('/api/v1/profil');
 
         $response->assertStatus(200);
@@ -62,7 +62,7 @@ class ApiPerformanceV1Test extends TestCase
         $response->assertJsonStructure([
             'success',
             'message',
-            'data'
+            'data',
         ]);
         $this->assertTrue($response->json('success'));
         $this->assertEquals('Request successful', $response->json('message'));
@@ -79,7 +79,7 @@ class ApiPerformanceV1Test extends TestCase
         $response->assertStatus(404);
         $response->assertJsonStructure([
             'success',
-            'message'
+            'message',
         ]);
         $this->assertFalse($response->json('success'));
     }
@@ -99,7 +99,7 @@ class ApiPerformanceV1Test extends TestCase
 
         // Second request with If-None-Match
         $response2 = $this->withHeaders([
-            'If-None-Match' => $etag
+            'If-None-Match' => $etag,
         ])->getJson('/api/v1/profil');
 
         $response2->assertStatus(304);
@@ -114,18 +114,18 @@ class ApiPerformanceV1Test extends TestCase
         Berita::factory()->published()->count(3)->create(['views' => 10]);
         PotensiDesa::factory()->active()->count(2)->create(['views' => 5]);
         Galeri::factory()->active()->count(4)->create(['views' => 8]);
-        
+
         Publikasi::factory()->published()->create([
             'kategori' => 'APBDes',
             'tahun' => 2024,
             'views' => 20,
-            'jumlah_download' => 15
+            'jumlah_download' => 15,
         ]);
 
         DailyVisitorStat::create([
             'date' => now()->toDateString(),
             'unique_visitors' => 50,
-            'page_views' => 120
+            'page_views' => 120,
         ]);
 
         $response = $this->getJson('/api/v1/statistik/summary');
@@ -147,13 +147,13 @@ class ApiPerformanceV1Test extends TestCase
         Publikasi::factory()->published()->create([
             'judul' => 'APBDes Warurejo 2024',
             'kategori' => 'APBDes',
-            'tahun' => 2024
+            'tahun' => 2024,
         ]);
 
         Publikasi::factory()->published()->create([
             'judul' => 'RPJMDes Warurejo 2023',
             'kategori' => 'RPJMDes',
-            'tahun' => 2023
+            'tahun' => 2023,
         ]);
 
         // Filter by category

@@ -18,7 +18,7 @@ class StrukturOrganisasiSeeder extends Seeder
         $this->command->info('👥 Memulai seeding Struktur Organisasi...');
 
         // Ensure storage directory exists
-        if (!Storage::disk('public')->exists('struktur-organisasi')) {
+        if (! Storage::disk('public')->exists('struktur-organisasi')) {
             Storage::disk('public')->makeDirectory('struktur-organisasi');
         }
 
@@ -280,11 +280,13 @@ class StrukturOrganisasiSeeder extends Seeder
             if ($response->successful()) {
                 $path = "struktur-organisasi/{$filename}";
                 Storage::disk('public')->put($path, $response->body());
+
                 return $path;
             }
         } catch (\Exception $e) {
-            Log::warning("Gagal mengunduh foto dummy untuk {$filename}: " . $e->getMessage());
+            Log::warning("Gagal mengunduh foto dummy untuk {$filename}: ".$e->getMessage());
         }
+
         return null;
     }
 }

@@ -100,10 +100,10 @@ class StrukturOrganisasi extends Model
 
         $theme = $colors[$this->level] ?? ['color' => '4B5563', 'bg' => 'F3F4F6']; // Gray fallback
 
-        return "https://ui-avatars.com/api/?name=" . urlencode($this->nama ?? 'NN') .
-               "&color=" . $theme['color'] .
-               "&background=" . $theme['bg'] .
-               "&size=512";
+        return 'https://ui-avatars.com/api/?name='.urlencode($this->nama ?? 'NN').
+               '&color='.$theme['color'].
+               '&background='.$theme['bg'].
+               '&size=512';
     }
 
     public function getLevelLabelAttribute()

@@ -29,7 +29,7 @@ class SecurityHeaders
                     // Inject nonce to script tags without nonce (ignore application/ld+json script templates if they have no body, but inject standard ones)
                     $content = preg_replace_callback('/<script(?!.*?nonce=)(.*?)>/i', function ($matches) use ($nonce) {
                         // Avoid adding nonces to non-JS script types unless standard
-                        if (str_contains($matches[1], 'type=') && !str_contains($matches[1], 'type="application/javascript"') && !str_contains($matches[1], 'type="module"') && !str_contains($matches[1], 'type="application/ld+json"')) {
+                        if (str_contains($matches[1], 'type=') && ! str_contains($matches[1], 'type="application/javascript"') && ! str_contains($matches[1], 'type="module"') && ! str_contains($matches[1], 'type="application/ld+json"')) {
                             return $matches[0];
                         }
 
@@ -80,15 +80,15 @@ class SecurityHeaders
                 $connectSrc .= ' http: https: ws: wss:';
             }
 
-            $csp = "default-src 'self'; " .
-                "{$scriptSrc}; " .
-                "{$styleSrc}; " .
-                "font-src 'self' fonts.bunny.net cdnjs.cloudflare.com fonts.gstatic.com data:; " .
-                "img-src 'self' data: https: http:; " .
-                "frame-src 'self' maps.google.com https://www.google.com; " .
-                "{$connectSrc}; " .
-                "object-src 'none'; " .
-                "base-uri 'self'; " .
+            $csp = "default-src 'self'; ".
+                "{$scriptSrc}; ".
+                "{$styleSrc}; ".
+                "font-src 'self' fonts.bunny.net cdnjs.cloudflare.com fonts.gstatic.com data:; ".
+                "img-src 'self' data: https: http:; ".
+                "frame-src 'self' maps.google.com https://www.google.com; ".
+                "{$connectSrc}; ".
+                "object-src 'none'; ".
+                "base-uri 'self'; ".
                 "form-action 'self';";
 
             $response->headers->set('Content-Security-Policy', $csp);

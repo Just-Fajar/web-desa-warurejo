@@ -35,11 +35,11 @@ class StrukturOrganisasiRepository extends BaseRepository
     {
         $query = $this->model->ordered();
 
-        if (!empty($filters['search'])) {
+        if (! empty($filters['search'])) {
             $search = $filters['search'];
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('nama', 'like', "%{$search}%")
-                  ->orWhere('jabatan', 'like', "%{$search}%");
+                    ->orWhere('jabatan', 'like', "%{$search}%");
             });
         }
 

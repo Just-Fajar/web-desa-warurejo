@@ -108,11 +108,11 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($request->is('api/*')) {
                 $code = method_exists($e, 'getStatusCode') ? $e->getStatusCode() : 500;
                 $message = $e->getMessage() ?: 'Internal Server Error';
-                
-                if ($code === 500 && !config('app.debug')) {
+
+                if ($code === 500 && ! config('app.debug')) {
                     $message = 'An unexpected error occurred.';
                 }
-                
+
                 return \App\Http\Responses\ApiResponse::error($message, $code);
             }
         });

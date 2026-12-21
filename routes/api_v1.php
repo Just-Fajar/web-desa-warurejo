@@ -5,23 +5,23 @@ use App\Http\Controllers\Api\V1\BeritaController;
 use App\Http\Controllers\Api\V1\GaleriController;
 use App\Http\Controllers\Api\V1\PotensiController;
 use App\Http\Controllers\Api\V1\ProfilDesaController;
-use App\Http\Controllers\Api\V1\StatistikController;
 use App\Http\Controllers\Api\V1\PublikasiController;
+use App\Http\Controllers\Api\V1\StatistikController;
 use Illuminate\Support\Facades\Route;
 
 // Public API Routes (No Authentication Required)
 Route::group([
-    'middleware' => ['api.version', 'throttle:60,1']
+    'middleware' => ['api.version', 'throttle:60,1'],
 ], function () {
-    
+
     // Authentication (login)
     Route::post('/login', [AuthController::class, 'login']);
 
     // Cachable Public Read Endpoints
     Route::group([
-        'middleware' => ['api.cache']
+        'middleware' => ['api.cache'],
     ], function () {
-        
+
         // Berita Routes
         Route::prefix('berita')->name('api.berita.')->group(function () {
             Route::get('/', [BeritaController::class, 'index'])->name('index');
@@ -66,7 +66,7 @@ Route::group([
 
 // Protected API Routes (Authentication Required)
 Route::group([
-    'middleware' => ['auth:sanctum', 'api.version', 'throttle:60,1']
+    'middleware' => ['auth:sanctum', 'api.version', 'throttle:60,1'],
 ], function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('api.auth.logout');
     Route::post('/logout-all', [AuthController::class, 'logoutAll'])->name('api.auth.logout_all');

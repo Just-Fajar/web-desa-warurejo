@@ -56,7 +56,7 @@ class StrukturOrganisasiServiceTest extends TestCase
         \Illuminate\Support\Facades\Cache::flush();
         $expected = collect([new StrukturOrganisasi(['nama' => 'Test'])]);
         $this->repository->shouldReceive('getStructuredData')->once()->andReturn($expected);
-        
+
         // Call first time (cache miss)
         $result = $this->service->getStructuredData();
         $this->assertEquals($expected, $result);

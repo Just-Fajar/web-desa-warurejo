@@ -9,7 +9,7 @@ class AdminPublicResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        if (!$this->resource) {
+        if (! $this->resource) {
             return [];
         }
 

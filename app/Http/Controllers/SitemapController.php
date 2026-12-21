@@ -105,7 +105,6 @@ class SitemapController extends Controller
                 ->setPriority(0.7)
         );
 
-
         return response($sitemap->render(), 200, [
             'Content-Type' => 'application/xml',
         ]);

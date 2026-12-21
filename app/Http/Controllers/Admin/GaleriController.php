@@ -38,7 +38,7 @@ class GaleriController extends Controller
             $keyword = $request->input('search');
             $query->where(function ($q) use ($keyword) {
                 $q->where('judul', 'like', "%{$keyword}%")
-                  ->orWhere('deskripsi', 'like', "%{$keyword}%");
+                    ->orWhere('deskripsi', 'like', "%{$keyword}%");
             });
         }
 
@@ -169,7 +169,7 @@ class GaleriController extends Controller
             $galeri->update($data);
 
             // Handle uploading new images
-            if (!empty($newImages)) {
+            if (! empty($newImages)) {
                 $maxUrutan = $galeri->images()->max('urutan') ?? 0;
                 foreach ($newImages as $index => $image) {
                     $imagePath = $this->imageUploadService->upload($image, 'galeri');

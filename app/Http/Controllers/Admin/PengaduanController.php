@@ -22,11 +22,11 @@ class PengaduanController extends Controller
         // Filter search
         if ($request->filled('search')) {
             $search = $request->input('search');
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('judul', 'like', "%{$search}%")
-                  ->orWhere('isi', 'like', "%{$search}%")
-                  ->orWhere('nama_pelapor', 'like', "%{$search}%")
-                  ->orWhere('lokasi_kejadian', 'like', "%{$search}%");
+                    ->orWhere('isi', 'like', "%{$search}%")
+                    ->orWhere('nama_pelapor', 'like', "%{$search}%")
+                    ->orWhere('lokasi_kejadian', 'like', "%{$search}%");
             });
         }
 

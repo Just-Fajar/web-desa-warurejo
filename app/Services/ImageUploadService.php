@@ -98,15 +98,15 @@ class ImageUploadService
                 try {
                     $thumbFolder = 'thumbnails/'.$folder;
                     $thumbPath = $thumbFolder.'/'.$filename;
-                    
+
                     $thumbResource = $this->manager->read((string) $encoded);
                     $thumbResource->cover(400, 300);
                     $thumbEncoded = $thumbResource->toWebp(quality: 80);
-                    
+
                     Storage::disk('public')->put($thumbPath, (string) $thumbEncoded);
                     Log::info("Auto-generated thumbnail: {$thumbPath}");
                 } catch (\Exception $thumbEx) {
-                    Log::error("Failed to generate auto-thumbnail: ".$thumbEx->getMessage());
+                    Log::error('Failed to generate auto-thumbnail: '.$thumbEx->getMessage());
                 }
             }
 
