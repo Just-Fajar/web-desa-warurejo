@@ -16,19 +16,25 @@ class AuthController extends Controller
      *     summary="Autentikasi admin dan dapatkan token API",
      *     description="Gunakan endpoint ini untuk login ke sistem admin menggunakan email dan password untuk mendapatkan token Bearer.",
      *     tags={"Authentication"},
+     *
      *     @OA\RequestBody(
      *         required=true,
+     *
      *         @OA\JsonContent(
      *             required={"email", "password", "device_name"},
+     *
      *             @OA\Property(property="email", type="string", format="email", example="admin@warurejo.desa.id"),
      *             @OA\Property(property="password", type="string", format="password", example="password"),
      *             @OA\Property(property="device_name", type="string", example="Chrome Browser")
      *         )
      *     ),
+     *
      *     @OA\Response(
      *         response=200,
      *         description="Login berhasil",
+     *
      *         @OA\JsonContent(
+     *
      *             @OA\Property(property="success", type="boolean", example=true),
      *             @OA\Property(property="message", type="string", example="Login successful"),
      *             @OA\Property(property="data", type="object",
@@ -43,6 +49,7 @@ class AuthController extends Controller
      *             )
      *         )
      *     ),
+     *
      *     @OA\Response(
      *         response=422,
      *         description="Validasi gagal atau kredensial salah"
@@ -65,7 +72,7 @@ class AuthController extends Controller
 
         if (! $admin || ! Hash::check($request->password, $admin->password)) {
             return ApiResponse::error('The provided credentials are incorrect.', 422, [
-                'email' => ['The provided credentials are incorrect.']
+                'email' => ['The provided credentials are incorrect.'],
             ]);
         }
 
@@ -93,14 +100,18 @@ class AuthController extends Controller
      *     security={
      *         {"sanctum": {}}
      *     },
+     *
      *     @OA\Response(
      *         response=200,
      *         description="Logout berhasil",
+     *
      *         @OA\JsonContent(
+     *
      *             @OA\Property(property="success", type="boolean", example=true),
      *             @OA\Property(property="message", type="string", example="Logged out successfully")
      *         )
      *     ),
+     *
      *     @OA\Response(
      *         response=401,
      *         description="Tidak terautentikasi"
@@ -128,14 +139,18 @@ class AuthController extends Controller
      *     security={
      *         {"sanctum": {}}
      *     },
+     *
      *     @OA\Response(
      *         response=200,
      *         description="Semua sesi berhasil di-logout",
+     *
      *         @OA\JsonContent(
+     *
      *             @OA\Property(property="success", type="boolean", example=true),
      *             @OA\Property(property="message", type="string", example="All sessions logged out successfully")
      *         )
      *     ),
+     *
      *     @OA\Response(
      *         response=401,
      *         description="Tidak terautentikasi"
@@ -163,10 +178,13 @@ class AuthController extends Controller
      *     security={
      *         {"sanctum": {}}
      *     },
+     *
      *     @OA\Response(
      *         response=200,
      *         description="Info admin berhasil dimuat",
+     *
      *         @OA\JsonContent(
+     *
      *             @OA\Property(property="success", type="boolean", example=true),
      *             @OA\Property(property="data", type="object",
      *                 @OA\Property(property="id", type="integer", example=1),
@@ -178,6 +196,7 @@ class AuthController extends Controller
      *             )
      *         )
      *     ),
+     *
      *     @OA\Response(
      *         response=401,
      *         description="Tidak terautentikasi"
@@ -211,13 +230,18 @@ class AuthController extends Controller
      *     security={
      *         {"sanctum": {}}
      *     },
+     *
      *     @OA\Response(
      *         response=200,
      *         description="Daftar token berhasil dimuat",
+     *
      *         @OA\JsonContent(
+     *
      *             @OA\Property(property="success", type="boolean", example=true),
      *             @OA\Property(property="data", type="array",
+     *
      *                 @OA\Items(
+     *
      *                     @OA\Property(property="id", type="integer", example=1),
      *                     @OA\Property(property="name", type="string", example="Chrome Browser"),
      *                     @OA\Property(property="abilities", type="array", @OA\Items(type="string", example="api:read")),
@@ -227,6 +251,7 @@ class AuthController extends Controller
      *             )
      *         )
      *     ),
+     *
      *     @OA\Response(
      *         response=401,
      *         description="Tidak terautentikasi"

@@ -321,7 +321,7 @@ class VisitorStatisticsService
             ->whereYear('created_at', $year)
             ->groupByRaw('MONTH(created_at)')
             ->pluck('count', 'month'))
-            ->mapWithKeys(fn($val, $key) => [(int)$key => $val])
+            ->mapWithKeys(fn ($val, $key) => [(int) $key => $val])
             ->toArray();
 
         $potensiCounts = collect($potensiModel
@@ -329,7 +329,7 @@ class VisitorStatisticsService
             ->whereYear('created_at', $year)
             ->groupByRaw('MONTH(created_at)')
             ->pluck('count', 'month'))
-            ->mapWithKeys(fn($val, $key) => [(int)$key => $val])
+            ->mapWithKeys(fn ($val, $key) => [(int) $key => $val])
             ->toArray();
 
         $galeriCounts = collect($galeriModel
@@ -337,7 +337,7 @@ class VisitorStatisticsService
             ->whereYear('created_at', $year)
             ->groupByRaw('MONTH(created_at)')
             ->pluck('count', 'month'))
-            ->mapWithKeys(fn($val, $key) => [(int)$key => $val])
+            ->mapWithKeys(fn ($val, $key) => [(int) $key => $val])
             ->toArray();
 
         $publikasiCounts = collect($publikasiModel
@@ -345,7 +345,7 @@ class VisitorStatisticsService
             ->whereYear('tanggal_publikasi', $year)
             ->groupByRaw('MONTH(tanggal_publikasi)')
             ->pluck('count', 'month'))
-            ->mapWithKeys(fn($val, $key) => [(int)$key => $val])
+            ->mapWithKeys(fn ($val, $key) => [(int) $key => $val])
             ->toArray();
 
         // Initialize arrays for 12 months

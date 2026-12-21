@@ -207,8 +207,8 @@ class BeritaRepository extends BaseRepository
             $keyword = $filters['search'];
             $query->where(function ($q) use ($keyword) {
                 $q->where('judul', 'like', "%{$keyword}%")
-                  ->orWhere('ringkasan', 'like', "%{$keyword}%")
-                  ->orWhere('konten', 'like', "%{$keyword}%");
+                    ->orWhere('ringkasan', 'like', "%{$keyword}%")
+                    ->orWhere('konten', 'like', "%{$keyword}%");
             });
         }
 
@@ -219,4 +219,3 @@ class BeritaRepository extends BaseRepository
         return $query->latest()->paginate($perPage);
     }
 }
-

@@ -11,13 +11,12 @@ class ApiCacheMiddleware
     /**
      * Handle an incoming request.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
      */
     public function handle(Request $request, Closure $next): Response
     {
         // Only cache GET/HEAD requests
-        if (!$request->isMethod('GET') && !$request->isMethod('HEAD')) {
+        if (! $request->isMethod('GET') && ! $request->isMethod('HEAD')) {
             return $next($request);
         }
 
@@ -35,7 +34,7 @@ class ApiCacheMiddleware
 
         $etag = md5($content);
 
-        $response->headers->set('ETag', '"' . $etag . '"');
+        $response->headers->set('ETag', '"'.$etag.'"');
         $response->headers->set('Cache-Control', 'public, max-age=60, must-revalidate');
 
         $ifNoneMatch = $request->header('If-None-Match');
@@ -45,8 +44,9 @@ class ApiCacheMiddleware
             if ($ifNoneMatch === $etag) {
                 // Return 304 Not Modified
                 $notModifiedResponse = response()->make('', 304);
-                $notModifiedResponse->headers->set('ETag', '"' . $etag . '"');
+                $notModifiedResponse->headers->set('ETag', '"'.$etag.'"');
                 $notModifiedResponse->headers->set('Cache-Control', 'public, max-age=60, must-revalidate');
+
                 return $notModifiedResponse;
             }
         }

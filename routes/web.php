@@ -27,7 +27,7 @@ Route::get('/robots.txt', function () {
     $content .= "Disallow: /admin/\n";
     $content .= "Disallow: /admin/*\n";
     $content .= "Disallow: /storage/private/\n\n";
-    $content .= "Sitemap: " . route('sitemap') . "\n\n";
+    $content .= 'Sitemap: '.route('sitemap')."\n\n";
     $content .= "Crawl-delay: 1\n\n";
     $content .= "User-agent: Googlebot\n";
     $content .= "Allow: /\n\n";
@@ -77,7 +77,6 @@ Route::prefix('potensi')->name('potensi.')->middleware('throttle:public-pages')-
 Route::prefix('galeri')->name('galeri.')->middleware('throttle:public-pages')->group(function () {
     Route::get('/', [GaleriController::class, 'index'])->name('index');
 });
-
 
 // Publikasi Routes
 Route::prefix('publikasi')->name('publikasi.')->middleware('throttle:public-pages')->group(function () {

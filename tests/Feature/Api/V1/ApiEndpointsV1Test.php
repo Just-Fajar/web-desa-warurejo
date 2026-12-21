@@ -2,13 +2,13 @@
 
 namespace Tests\Feature\Api\V1;
 
+use App\Http\Resources\Api\BeritaCollection;
+use App\Jobs\IncrementViewsJob;
 use App\Models\Admin;
 use App\Models\Berita;
 use App\Models\Galeri;
 use App\Models\GaleriImage;
 use App\Models\PotensiDesa;
-use App\Http\Resources\Api\BeritaCollection;
-use App\Jobs\IncrementViewsJob;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -51,21 +51,21 @@ class ApiEndpointsV1Test extends TestCase
                 'data' => [
                     'admin' => ['id', 'nama', 'email', 'username'],
                     'token',
-                    'token_type'
-                ]
+                    'token_type',
+                ],
             ]);
 
         $token = $response->json('data.token');
 
         // 3. Get Authenticated User Details (Me)
-        $response = $this->withHeader('Authorization', 'Bearer ' . $token)
+        $response = $this->withHeader('Authorization', 'Bearer '.$token)
             ->getJson('/api/v1/me');
         $response->assertStatus(200)
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.email', 'test-api@warurejo.gov');
 
         // 4. List Tokens
-        $response = $this->withHeader('Authorization', 'Bearer ' . $token)
+        $response = $this->withHeader('Authorization', 'Bearer '.$token)
             ->getJson('/api/v1/tokens');
         $response->assertStatus(200)
             ->assertJsonPath('success', true)
@@ -73,12 +73,12 @@ class ApiEndpointsV1Test extends TestCase
                 'success',
                 'message',
                 'data' => [
-                    '*' => ['id', 'name', 'abilities', 'last_used_at', 'created_at']
-                ]
+                    '*' => ['id', 'name', 'abilities', 'last_used_at', 'created_at'],
+                ],
             ]);
 
         // 5. Logout
-        $response = $this->withHeader('Authorization', 'Bearer ' . $token)
+        $response = $this->withHeader('Authorization', 'Bearer '.$token)
             ->postJson('/api/v1/logout');
         $response->assertStatus(200)
             ->assertJsonPath('success', true);
@@ -86,7 +86,7 @@ class ApiEndpointsV1Test extends TestCase
         $this->app['auth']->forgetGuards();
 
         // ME should now fail (unauthenticated)
-        $response = $this->withHeader('Authorization', 'Bearer ' . $token)
+        $response = $this->withHeader('Authorization', 'Bearer '.$token)
             ->getJson('/api/v1/me');
         $response->assertStatus(401);
     }
@@ -101,15 +101,15 @@ class ApiEndpointsV1Test extends TestCase
         $token2 = $admin->createToken('Device2')->plainTextToken;
 
         // Logout all
-        $response = $this->withHeader('Authorization', 'Bearer ' . $token1)
+        $response = $this->withHeader('Authorization', 'Bearer '.$token1)
             ->postJson('/api/v1/logout-all');
         $response->assertStatus(200);
 
         $this->app['auth']->forgetGuards();
 
         // Both tokens should be revoked
-        $this->getJson('/api/v1/me', ['Authorization' => 'Bearer ' . $token1])->assertStatus(401);
-        $this->getJson('/api/v1/me', ['Authorization' => 'Bearer ' . $token2])->assertStatus(401);
+        $this->getJson('/api/v1/me', ['Authorization' => 'Bearer '.$token1])->assertStatus(401);
+        $this->getJson('/api/v1/me', ['Authorization' => 'Bearer '.$token2])->assertStatus(401);
     }
 
     /**
@@ -131,8 +131,8 @@ class ApiEndpointsV1Test extends TestCase
                 'success',
                 'message',
                 'data' => [
-                    '*' => ['id', 'judul', 'slug', 'excerpt', 'konten', 'konten_html', 'gambar', 'views', 'published_at', 'created_at', 'updated_at', 'author']
-                ]
+                    '*' => ['id', 'judul', 'slug', 'excerpt', 'konten', 'konten_html', 'gambar', 'views', 'published_at', 'created_at', 'updated_at', 'author'],
+                ],
             ]);
 
         // Latest
@@ -145,7 +145,7 @@ class ApiEndpointsV1Test extends TestCase
         $response->assertStatus(200);
 
         // Show details (IncrementViewsJob handles afterResponse)
-        $response = $this->getJson('/api/v1/berita/' . $berita->slug);
+        $response = $this->getJson('/api/v1/berita/'.$berita->slug);
         $response->assertStatus(200)
             ->assertJsonPath('data.judul', 'Sistem Informasi Desa Baru');
 
@@ -155,7 +155,7 @@ class ApiEndpointsV1Test extends TestCase
         $this->assertGreaterThanOrEqual(1, count($response->json('data')));
 
         // Test date range filter
-        $response = $this->getJson('/api/v1/berita?from_date=' . now()->subDay()->toDateString() . '&to_date=' . now()->addDay()->toDateString());
+        $response = $this->getJson('/api/v1/berita?from_date='.now()->subDay()->toDateString().'&to_date='.now()->addDay()->toDateString());
         $response->assertStatus(200);
     }
 
@@ -178,9 +178,9 @@ class ApiEndpointsV1Test extends TestCase
                 'data' => [
                     '*' => [
                         'id', 'nama', 'slug', 'excerpt', 'deskripsi', 'deskripsi_html',
-                        'gambar', 'views', 'kategori', 'lokasi', 'link_maps', 'info_utama'
-                    ]
-                ]
+                        'gambar', 'views', 'kategori', 'lokasi', 'link_maps', 'info_utama',
+                    ],
+                ],
             ]);
 
         // Featured
@@ -188,7 +188,7 @@ class ApiEndpointsV1Test extends TestCase
         $response->assertStatus(200);
 
         // Show details
-        $response = $this->getJson('/api/v1/potensi/' . $potensi->slug);
+        $response = $this->getJson('/api/v1/potensi/'.$potensi->slug);
         $response->assertStatus(200)
             ->assertJsonPath('data.nama', 'Kerajinan Batik Warurejo');
 
@@ -207,7 +207,7 @@ class ApiEndpointsV1Test extends TestCase
             'judul' => 'Perayaan HUT RI Desa',
             'kategori' => 'Kegiatan',
         ]);
-        
+
         // Add an image
         $image = new GaleriImage([
             'image_path' => 'galeri/test.jpg',
@@ -224,9 +224,9 @@ class ApiEndpointsV1Test extends TestCase
                 'data' => [
                     '*' => [
                         'id', 'judul', 'deskripsi', 'kategori', 'tanggal',
-                        'views', 'images', 'thumbnail', 'created_at', 'updated_at'
-                    ]
-                ]
+                        'views', 'images', 'thumbnail', 'created_at', 'updated_at',
+                    ],
+                ],
             ]);
 
         // Latest
@@ -239,15 +239,15 @@ class ApiEndpointsV1Test extends TestCase
             ->assertJsonFragment(['Kegiatan']);
 
         // Show details
-        $response = $this->getJson('/api/v1/galeri/' . $galeri->id);
+        $response = $this->getJson('/api/v1/galeri/'.$galeri->id);
         $response->assertStatus(200)
             ->assertJsonPath('data.judul', 'Perayaan HUT RI Desa')
             ->assertJsonStructure([
                 'data' => [
                     'images' => [
-                        '*' => ['id', 'path', 'raw_path', 'urutan']
-                    ]
-                ]
+                        '*' => ['id', 'path', 'raw_path', 'urutan'],
+                    ],
+                ],
             ]);
     }
 

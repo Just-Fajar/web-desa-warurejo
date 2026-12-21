@@ -5,11 +5,11 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\ApiResponse;
 use App\Models\Berita;
-use App\Models\PotensiDesa;
-use App\Models\Galeri;
-use App\Models\Publikasi;
-use App\Models\ProfilDesa;
 use App\Models\DailyVisitorStat;
+use App\Models\Galeri;
+use App\Models\PotensiDesa;
+use App\Models\ProfilDesa;
+use App\Models\Publikasi;
 use Carbon\Carbon;
 
 class StatistikController extends Controller
@@ -20,10 +20,13 @@ class StatistikController extends Controller
      *     summary="Dapatkan ringkasan statistik konten, demografi, dan pengunjung",
      *     description="Mengembalikan statistik jumlah berita, potensi, galeri, publikasi, data demografi (luas wilayah, penduduk, KK), serta analitik kunjungan harian & akumulatif.",
      *     tags={"Statistik"},
+     *
      *     @OA\Response(
      *         response=200,
      *         description="Ringkasan statistik berhasil dimuat",
+     *
      *         @OA\JsonContent(
+     *
      *             @OA\Property(property="success", type="boolean", example=true),
      *             @OA\Property(property="message", type="string", example="Request successful"),
      *             @OA\Property(property="data", type="object")
@@ -77,6 +80,7 @@ class StatistikController extends Controller
             if ($dateStr instanceof Carbon) {
                 $dateStr = $dateStr->toDateString();
             }
+
             return [
                 'date' => $dateStr,
                 'unique_visitors' => (int) $stat->unique_visitors,
