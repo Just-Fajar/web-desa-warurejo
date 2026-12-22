@@ -75,7 +75,7 @@ class DailyVisitorStatModelTest extends TestCase
             'unique_visitors' => 5,
             'page_views' => 10,
         ]);
-        $this->assertInstanceOf(\Carbon\Carbon::class, $stat->date);
+        $this->assertInstanceOf(Carbon::class, $stat->date);
     }
 
     public function test_unique_visitors_is_integer()

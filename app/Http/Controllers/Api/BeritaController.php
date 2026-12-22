@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Berita;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -12,7 +13,7 @@ class BeritaController extends Controller
     /**
      * Display a listing of berita
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function index(Request $request)
     {
@@ -79,7 +80,7 @@ class BeritaController extends Controller
     /**
      * Display the specified berita
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function show(string $slug)
     {
@@ -115,7 +116,7 @@ class BeritaController extends Controller
     /**
      * Get latest berita
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function latest(Request $request)
     {
@@ -147,7 +148,7 @@ class BeritaController extends Controller
     /**
      * Get popular berita
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function popular(Request $request)
     {

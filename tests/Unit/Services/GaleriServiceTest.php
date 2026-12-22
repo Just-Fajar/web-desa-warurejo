@@ -5,6 +5,7 @@ namespace Tests\Unit\Services;
 use App\Models\Galeri;
 use App\Repositories\GaleriRepository;
 use App\Services\GaleriService;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Mockery;
@@ -164,7 +165,7 @@ class GaleriServiceTest extends TestCase
 
         Cache::shouldReceive('forget')->once()->with('home.galeri');
 
-        $newImage = \Illuminate\Http\UploadedFile::fake()->image('new.jpg', 100, 100);
+        $newImage = UploadedFile::fake()->image('new.jpg', 100, 100);
 
         $result = $this->service->updateGaleri(1, ['judul' => 'New Title', 'gambar' => $newImage]);
         $this->assertTrue($result);

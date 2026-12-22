@@ -7,7 +7,9 @@ use App\Http\Resources\Api\PublikasiResource;
 use App\Http\Responses\ApiResponse;
 use App\Jobs\IncrementViewsJob;
 use App\Models\Publikasi;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class PublikasiController extends Controller
 {
@@ -79,7 +81,7 @@ class PublikasiController extends Controller
      *
      * Display a listing of publikasi.
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function index(Request $request)
     {
@@ -158,7 +160,7 @@ class PublikasiController extends Controller
      *
      * Display the specified publikasi.
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function show($id)
     {
@@ -201,7 +203,7 @@ class PublikasiController extends Controller
      *
      * Download the document file.
      *
-     * @return \Symfony\Component\HttpFoundation\BinaryFileResponse|\Illuminate\Http\JsonResponse
+     * @return BinaryFileResponse|JsonResponse
      */
     public function download($id)
     {
@@ -228,7 +230,7 @@ class PublikasiController extends Controller
      *
      * Get available publikasi categories.
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function categories()
     {
@@ -266,7 +268,7 @@ class PublikasiController extends Controller
      *
      * Get available years for filtering.
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function years(Request $request)
     {

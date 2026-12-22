@@ -5,11 +5,14 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Berita;
 use App\Models\Galeri;
+use App\Models\Pengaduan;
 use App\Models\PotensiDesa;
 use App\Models\Publikasi;
 use App\Services\VisitorStatisticsService;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
@@ -30,7 +33,7 @@ class DashboardController extends Controller
      * - Menyiapkan data chart untuk visitor dan content statistics
      * - Mengambil recent activities dari semua konten
      *
-     * @return \Illuminate\View\View
+     * @return View
      */
     public function index()
     {
@@ -39,7 +42,7 @@ class DashboardController extends Controller
         $totalPotensi = PotensiDesa::count();
         $totalGaleri = Galeri::count();
         $totalPublikasi = Publikasi::count();
-        $totalPengaduan = \App\Models\Pengaduan::count();
+        $totalPengaduan = Pengaduan::count();
 
         // Visitor Statistics (Real Data)
         $pengunjungHariIni = $this->visitorService->getTodayVisitors();
@@ -74,7 +77,7 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
-        $recentPengaduan = \App\Models\Pengaduan::latest()
+        $recentPengaduan = Pengaduan::latest()
             ->take(5)
             ->get();
 
@@ -172,7 +175,7 @@ class DashboardController extends Controller
      * Digunakan saat user mengubah filter tahun di chart visitor statistics
      *
      * @param  Request  $request  - berisi parameter 'year'
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function getVisitorChartByYear(Request $request)
     {
@@ -190,7 +193,7 @@ class DashboardController extends Controller
      * Digunakan saat user mengubah filter tahun di chart content statistics
      *
      * @param  Request  $request  - berisi parameter 'year'
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function getContentChartByYear(Request $request)
     {
@@ -249,7 +252,7 @@ class DashboardController extends Controller
      * Digunakan saat user mengubah filter bulan/tahun di card statistik
      *
      * @param  Request  $request  - berisi parameter 'month' dan 'year'
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function getVisitorsByPeriod(Request $request)
     {

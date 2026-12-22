@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Admin;
 use App\Models\Berita;
 use App\Models\Galeri;
 use App\Models\PotensiDesa;
@@ -203,7 +204,7 @@ class PublicPagesTest extends TestCase
 
     public function test_galeri_index_page_filters(): void
     {
-        $admin = \App\Models\Admin::factory()->create();
+        $admin = Admin::factory()->create();
         $g1 = Galeri::factory()->active()->create([
             'admin_id' => $admin->id,
             'judul' => 'Kegiatan Bersih Desa',
@@ -346,7 +347,7 @@ class PublicPagesTest extends TestCase
 
     public function test_galeri_sorting(): void
     {
-        $admin = \App\Models\Admin::factory()->create();
+        $admin = Admin::factory()->create();
         // g1: newer event date, but created earlier
         $g1 = Galeri::factory()->active()->create([
             'admin_id' => $admin->id,

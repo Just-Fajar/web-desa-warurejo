@@ -26,7 +26,7 @@ class TrackVisitor
      *
      * PRIVACY: Tidak simpan data personal, hanya hash anonymous
      *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next): Response
     {

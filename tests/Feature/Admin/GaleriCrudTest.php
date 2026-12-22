@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use App\Models\Admin;
 use App\Models\Galeri;
+use App\Services\ImageUploadService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -326,7 +327,7 @@ class GaleriCrudTest extends TestCase
     {
         $this->actingAs($this->admin, 'admin');
 
-        $this->mock(\App\Services\ImageUploadService::class, function ($mock) {
+        $this->mock(ImageUploadService::class, function ($mock) {
             $mock->shouldReceive('upload')->andThrow(new \Exception('Upload failed'));
         });
 
@@ -359,7 +360,7 @@ class GaleriCrudTest extends TestCase
         $this->actingAs($this->admin, 'admin');
         $galeri = Galeri::factory()->create();
 
-        $this->mock(\App\Services\ImageUploadService::class, function ($mock) {
+        $this->mock(ImageUploadService::class, function ($mock) {
             $mock->shouldReceive('delete')->zeroOrMoreTimes()->andReturn(true);
             $mock->shouldReceive('upload')->andThrow(new \Exception('Upload failed'));
         });
@@ -384,7 +385,7 @@ class GaleriCrudTest extends TestCase
         $this->actingAs($this->admin, 'admin');
         $galeri = Galeri::factory()->create(['gambar' => 'image.jpg']);
 
-        $this->mock(\App\Services\ImageUploadService::class, function ($mock) {
+        $this->mock(ImageUploadService::class, function ($mock) {
             $mock->shouldReceive('delete')->andThrow(new \Exception('Delete failed'));
         });
 
@@ -402,7 +403,7 @@ class GaleriCrudTest extends TestCase
         $this->actingAs($this->admin, 'admin');
         $galeri = Galeri::factory()->create(['gambar' => 'image.jpg']);
 
-        $this->mock(\App\Services\ImageUploadService::class, function ($mock) {
+        $this->mock(ImageUploadService::class, function ($mock) {
             $mock->shouldReceive('delete')->andThrow(new \Exception('Delete failed'));
         });
 

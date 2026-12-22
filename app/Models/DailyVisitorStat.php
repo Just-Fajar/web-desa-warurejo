@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\DailyVisitorDateCast;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 
@@ -16,7 +17,7 @@ class DailyVisitorStat extends Model
     protected function casts(): array
     {
         return [
-            'date' => \App\Casts\DailyVisitorDateCast::class,
+            'date' => DailyVisitorDateCast::class,
             'unique_visitors' => 'integer',
             'page_views' => 'integer',
         ];

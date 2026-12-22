@@ -17,6 +17,12 @@ use App\Http\Controllers\Public\PotensiController;
 use App\Http\Controllers\Public\ProfilController;
 use App\Http\Controllers\PublikasiController;
 use App\Http\Controllers\SitemapController;
+use App\Models\Berita;
+use App\Models\Galeri;
+use App\Models\PotensiDesa;
+use App\Models\Publikasi;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 
 // SEO Routes
@@ -117,10 +123,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
             try {
                 $models = [
-                    \App\Models\Berita::class => ['home.latest_berita', 'berita.published', 'home.total_berita'],
-                    \App\Models\Galeri::class => ['home.galeri', 'home.total_galeri'],
-                    \App\Models\PotensiDesa::class => ['home.potensi', 'home.total_potensi'],
-                    \App\Models\Publikasi::class => ['home.publikasi'],
+                    Berita::class => ['home.latest_berita', 'berita.published', 'home.total_berita'],
+                    Galeri::class => ['home.galeri', 'home.total_galeri'],
+                    PotensiDesa::class => ['home.potensi', 'home.total_potensi'],
+                    Publikasi::class => ['home.publikasi'],
                 ];
 
                 foreach ($models as $model => $cacheKeys) {
@@ -129,17 +135,17 @@ Route::prefix('admin')->name('admin.')->group(function () {
                         $model::dueForPublishing()->update(['status' => 'published']);
                         $totalPublished += $count;
                         foreach ($cacheKeys as $key) {
-                            \Illuminate\Support\Facades\Cache::forget($key);
+                            Cache::forget($key);
                         }
                     }
                 }
 
                 if ($totalPublished > 0) {
-                    \Illuminate\Support\Facades\Cache::forget('profil_desa');
-                    \Illuminate\Support\Facades\Cache::forget('home.seo_data');
+                    Cache::forget('profil_desa');
+                    Cache::forget('home.seo_data');
                 }
-            } catch (\Exception $e) {
-                \Illuminate\Support\Facades\Log::error('Auto-publish error: '.$e->getMessage());
+            } catch (Exception $e) {
+                Log::error('Auto-publish error: '.$e->getMessage());
             }
 
             return response()->json([

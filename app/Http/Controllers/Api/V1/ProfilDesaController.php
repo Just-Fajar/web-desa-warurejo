@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\ProfilDesaResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\ProfilDesa;
+use Illuminate\Http\JsonResponse;
 
 class ProfilDesaController extends Controller
 {
@@ -31,7 +32,7 @@ class ProfilDesaController extends Controller
      *
      * Display the profil desa.
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function show()
     {

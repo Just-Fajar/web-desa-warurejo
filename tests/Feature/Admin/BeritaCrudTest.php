@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use App\Models\Admin;
 use App\Models\Berita;
+use App\Services\BeritaService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -285,7 +286,7 @@ class BeritaCrudTest extends TestCase
     {
         $this->actingAs($this->admin, 'admin');
 
-        $this->mock(\App\Services\BeritaService::class, function ($mock) {
+        $this->mock(BeritaService::class, function ($mock) {
             $mock->shouldReceive('createBerita')->andThrow(new \Exception('Database error'));
         });
 
@@ -310,7 +311,7 @@ class BeritaCrudTest extends TestCase
         $this->actingAs($this->admin, 'admin');
         $berita = Berita::factory()->create(['admin_id' => $this->admin->id]);
 
-        $this->mock(\App\Services\BeritaService::class, function ($mock) use ($berita) {
+        $this->mock(BeritaService::class, function ($mock) use ($berita) {
             $mock->shouldReceive('getBeritaById')->andReturn($berita);
             $mock->shouldReceive('updateBerita')->andThrow(new \Exception('Update error'));
         });
@@ -336,7 +337,7 @@ class BeritaCrudTest extends TestCase
         $this->actingAs($this->admin, 'admin');
         $berita = Berita::factory()->create(['admin_id' => $this->admin->id]);
 
-        $this->mock(\App\Services\BeritaService::class, function ($mock) {
+        $this->mock(BeritaService::class, function ($mock) {
             $mock->shouldReceive('deleteBerita')->andThrow(new \Exception('Delete error'));
         });
 
@@ -353,7 +354,7 @@ class BeritaCrudTest extends TestCase
     {
         $this->actingAs($this->admin, 'admin');
 
-        $this->mock(\App\Services\BeritaService::class, function ($mock) {
+        $this->mock(BeritaService::class, function ($mock) {
             $mock->shouldReceive('deleteBerita')->andThrow(new \Exception('Bulk delete error'));
         });
 

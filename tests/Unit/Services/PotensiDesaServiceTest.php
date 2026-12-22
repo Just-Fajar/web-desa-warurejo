@@ -2,6 +2,8 @@
 
 namespace Tests\Unit\Services;
 
+use App\Models\PotensiDesa;
+use App\Models\PotensiDesaFoto;
 use App\Services\PotensiDesaService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -149,50 +151,50 @@ class PotensiDesaServiceTest extends TestCase
 
     public function test_get_all_potensi(): void
     {
-        \App\Models\PotensiDesa::factory()->create();
+        PotensiDesa::factory()->create();
         $all = $this->potensiService->getAllPotensi();
         $this->assertGreaterThanOrEqual(1, count($all));
     }
 
     public function test_get_potensi_by_kategori(): void
     {
-        \App\Models\PotensiDesa::factory()->create(['kategori' => 'wisata']);
+        PotensiDesa::factory()->create(['kategori' => 'wisata']);
         $result = $this->potensiService->getPotensiByKategori('wisata');
         $this->assertNotEmpty($result);
     }
 
     public function test_get_potensi_by_id(): void
     {
-        $p = \App\Models\PotensiDesa::factory()->create();
+        $p = PotensiDesa::factory()->create();
         $result = $this->potensiService->getPotensiById($p->id);
         $this->assertEquals($p->id, $result->id);
     }
 
     public function test_get_potensi_by_slug(): void
     {
-        $p = \App\Models\PotensiDesa::factory()->create(['slug' => 'test-slug', 'status' => 'published']);
+        $p = PotensiDesa::factory()->create(['slug' => 'test-slug', 'status' => 'published']);
         $result = $this->potensiService->getPotensiBySlug('test-slug');
         $this->assertEquals($p->id, $result->id);
     }
 
     public function test_get_related_potensi(): void
     {
-        $p1 = \App\Models\PotensiDesa::factory()->create(['kategori' => 'wisata', 'status' => 'published']);
-        $p2 = \App\Models\PotensiDesa::factory()->create(['kategori' => 'wisata', 'status' => 'published']);
+        $p1 = PotensiDesa::factory()->create(['kategori' => 'wisata', 'status' => 'published']);
+        $p2 = PotensiDesa::factory()->create(['kategori' => 'wisata', 'status' => 'published']);
         $related = $this->potensiService->getRelatedPotensi($p1);
         $this->assertCount(1, $related);
     }
 
     public function test_get_featured_potensi(): void
     {
-        \App\Models\PotensiDesa::factory()->create(['status' => 'published']);
+        PotensiDesa::factory()->create(['status' => 'published']);
         $featured = $this->potensiService->getFeaturedPotensi();
         $this->assertNotEmpty($featured);
     }
 
     public function test_get_categories_with_count(): void
     {
-        \App\Models\PotensiDesa::factory()->create(['kategori' => 'wisata', 'status' => 'published']);
+        PotensiDesa::factory()->create(['kategori' => 'wisata', 'status' => 'published']);
         $cats = $this->potensiService->getCategoriesWithCount();
         $this->assertNotEmpty($cats);
     }
@@ -217,7 +219,7 @@ class PotensiDesaServiceTest extends TestCase
     public function test_update_potensi_with_new_image_and_gallery(): void
     {
         Storage::fake('public');
-        $potensi = \App\Models\PotensiDesa::factory()->create([
+        $potensi = PotensiDesa::factory()->create([
             'gambar' => 'potensi/old.jpg',
         ]);
         $updateData = [
@@ -228,15 +230,15 @@ class PotensiDesaServiceTest extends TestCase
             UploadedFile::fake()->image('img1.jpg'),
         ];
         $updated = $this->potensiService->updatePotensi($potensi->id, $updateData, $files);
-        $this->assertInstanceOf(\App\Models\PotensiDesa::class, $updated);
+        $this->assertInstanceOf(PotensiDesa::class, $updated);
         $this->assertNotEquals('potensi/old.jpg', $potensi->fresh()->gambar);
     }
 
     public function test_delete_foto_galeri(): void
     {
         Storage::fake('public');
-        $potensi = \App\Models\PotensiDesa::factory()->create();
-        $foto = \App\Models\PotensiDesaFoto::create([
+        $potensi = PotensiDesa::factory()->create();
+        $foto = PotensiDesaFoto::create([
             'potensi_desa_id' => $potensi->id,
             'foto' => 'potensi/galeri/test.jpg',
             'urutan' => 1,
@@ -248,8 +250,8 @@ class PotensiDesaServiceTest extends TestCase
 
     public function test_reorder_potensi(): void
     {
-        $p1 = \App\Models\PotensiDesa::factory()->create(['urutan' => 1]);
-        $p2 = \App\Models\PotensiDesa::factory()->create(['urutan' => 2]);
+        $p1 = PotensiDesa::factory()->create(['urutan' => 1]);
+        $p2 = PotensiDesa::factory()->create(['urutan' => 2]);
         $this->potensiService->reorderPotensi([$p2->id, $p1->id]);
         $this->assertEquals(1, $p2->fresh()->urutan);
         $this->assertEquals(2, $p1->fresh()->urutan);
@@ -257,14 +259,14 @@ class PotensiDesaServiceTest extends TestCase
 
     public function test_search_potensi(): void
     {
-        \App\Models\PotensiDesa::factory()->create(['nama' => 'Cari Saya', 'status' => 'published']);
+        PotensiDesa::factory()->create(['nama' => 'Cari Saya', 'status' => 'published']);
         $results = $this->potensiService->searchPotensi('Cari Saya');
         $this->assertCount(1, $results);
     }
 
     public function test_search_with_filters(): void
     {
-        \App\Models\PotensiDesa::factory()->create(['nama' => 'Filtered', 'kategori' => 'wisata', 'status' => 'published']);
+        PotensiDesa::factory()->create(['nama' => 'Filtered', 'kategori' => 'wisata', 'status' => 'published']);
         $filters = [
             'search' => 'Filtered',
             'kategori' => 'wisata',

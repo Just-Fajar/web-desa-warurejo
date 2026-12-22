@@ -18,10 +18,10 @@ return new class extends Migration
         });
 
         // Migrasi data existing: set published_at = tanggal_publikasi untuk yang sudah published
-        \DB::table('publikasis')
+        DB::table('publikasis')
             ->where('status', 'published')
             ->whereNull('published_at')
-            ->update(['published_at' => \DB::raw('tanggal_publikasi')]);
+            ->update(['published_at' => DB::raw('tanggal_publikasi')]);
     }
 
     public function down(): void

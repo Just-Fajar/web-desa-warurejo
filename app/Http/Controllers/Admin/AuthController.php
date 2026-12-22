@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Admin;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class AuthController extends Controller
 {
@@ -44,7 +45,7 @@ class AuthController extends Controller
         if (Auth::guard('admin')->attempt($credentials, $remember)) {
             $request->session()->regenerate();
 
-            \Illuminate\Support\Facades\Log::channel('security')->info('Admin login successful', [
+            Log::channel('security')->info('Admin login successful', [
                 'email' => $credentials['email'],
                 'ip' => $request->ip(),
                 'user_agent' => $request->userAgent(),
@@ -54,7 +55,7 @@ class AuthController extends Controller
                 ->with('success', 'Selamat datang, '.Auth::guard('admin')->user()->name);
         }
 
-        \Illuminate\Support\Facades\Log::channel('security')->warning('Admin login failed', [
+        Log::channel('security')->warning('Admin login failed', [
             'email' => $credentials['email'],
             'ip' => $request->ip(),
             'user_agent' => $request->userAgent(),
@@ -79,7 +80,7 @@ class AuthController extends Controller
     {
         $admin = Auth::guard('admin')->user();
         if ($admin) {
-            \Illuminate\Support\Facades\Log::channel('security')->info('Admin logout', [
+            Log::channel('security')->info('Admin logout', [
                 'email' => $admin->email,
                 'ip' => $request->ip(),
             ]);

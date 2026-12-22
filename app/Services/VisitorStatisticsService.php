@@ -2,7 +2,11 @@
 
 namespace App\Services;
 
+use App\Models\Berita;
 use App\Models\DailyVisitorStat;
+use App\Models\Galeri;
+use App\Models\PotensiDesa;
+use App\Models\Publikasi;
 use App\Models\Visitor;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -310,10 +314,10 @@ class VisitorStatisticsService
         $year = $year ?? Carbon::now()->year;
 
         // Get all models
-        $beritaModel = app(\App\Models\Berita::class);
-        $potensiModel = app(\App\Models\PotensiDesa::class);
-        $galeriModel = app(\App\Models\Galeri::class);
-        $publikasiModel = app(\App\Models\Publikasi::class);
+        $beritaModel = app(Berita::class);
+        $potensiModel = app(PotensiDesa::class);
+        $galeriModel = app(Galeri::class);
+        $publikasiModel = app(Publikasi::class);
 
         // Fetch counts grouped by month
         $beritaCounts = collect($beritaModel
@@ -379,10 +383,10 @@ class VisitorStatisticsService
      */
     public function getContentAvailableYears(): array
     {
-        $beritaModel = app(\App\Models\Berita::class);
-        $potensiModel = app(\App\Models\PotensiDesa::class);
-        $galeriModel = app(\App\Models\Galeri::class);
-        $publikasiModel = app(\App\Models\Publikasi::class);
+        $beritaModel = app(Berita::class);
+        $potensiModel = app(PotensiDesa::class);
+        $galeriModel = app(Galeri::class);
+        $publikasiModel = app(Publikasi::class);
 
         $years = [];
 

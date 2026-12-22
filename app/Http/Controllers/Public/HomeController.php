@@ -4,7 +4,11 @@ namespace App\Http\Controllers\Public;
 
 use App\Helpers\SEOHelper;
 use App\Http\Controllers\Controller;
+use App\Models\Berita;
+use App\Models\Galeri;
+use App\Models\PotensiDesa;
 use App\Models\ProfilDesa;
+use App\Models\StrukturOrganisasi;
 use App\Repositories\GaleriRepository;
 use App\Services\BeritaService;
 use App\Services\PotensiDesaService;
@@ -81,15 +85,15 @@ class HomeController extends Controller
 
         // Total counts for statistics section
         $totalBerita = Cache::remember('home.total_berita', 3600, function () {
-            return \App\Models\Berita::published()->count();
+            return Berita::published()->count();
         });
 
         $totalPotensi = Cache::remember('home.total_potensi', 21600, function () {
-            return \App\Models\PotensiDesa::active()->count();
+            return PotensiDesa::active()->count();
         });
 
         $totalGaleri = Cache::remember('home.total_galeri', 10800, function () {
-            return \App\Models\Galeri::published()->count();
+            return Galeri::published()->count();
         });
 
         // Don't cache visitor stats (needs to be real-time)
@@ -110,7 +114,7 @@ class HomeController extends Controller
 
         // Cache active SOTK list for 1 day (86400 seconds)
         $sotkList = Cache::remember('home.sotk_list', 86400, function () {
-            return \App\Models\StrukturOrganisasi::active()->ordered()->take(4)->get();
+            return StrukturOrganisasi::active()->ordered()->take(4)->get();
         });
 
         // Kirim data ke view
