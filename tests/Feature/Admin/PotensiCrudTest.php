@@ -5,6 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Models\Admin;
 use App\Models\PotensiDesa;
 use App\Models\PotensiDesaFoto;
+use App\Services\ImageUploadService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -337,7 +338,7 @@ class PotensiCrudTest extends TestCase
     {
         $this->actingAs($this->admin, 'admin');
 
-        $this->mock(\App\Services\ImageUploadService::class, function ($mock) {
+        $this->mock(ImageUploadService::class, function ($mock) {
             $mock->shouldReceive('upload')->andThrow(new \Exception('Upload error'));
         });
 
@@ -363,7 +364,7 @@ class PotensiCrudTest extends TestCase
         $this->actingAs($this->admin, 'admin');
         $potensi = PotensiDesa::factory()->create();
 
-        $this->mock(\App\Services\ImageUploadService::class, function ($mock) {
+        $this->mock(ImageUploadService::class, function ($mock) {
             $mock->shouldReceive('delete')->zeroOrMoreTimes()->andReturn(true);
             $mock->shouldReceive('upload')->andThrow(new \Exception('Upload error'));
         });
@@ -390,7 +391,7 @@ class PotensiCrudTest extends TestCase
         $this->actingAs($this->admin, 'admin');
         $potensi = PotensiDesa::factory()->create(['gambar' => 'potensi.jpg']);
 
-        $this->mock(\App\Services\ImageUploadService::class, function ($mock) {
+        $this->mock(ImageUploadService::class, function ($mock) {
             $mock->shouldReceive('delete')->andThrow(new \Exception('Delete error'));
         });
 
@@ -425,7 +426,7 @@ class PotensiCrudTest extends TestCase
         $this->actingAs($this->admin, 'admin');
         $potensi = PotensiDesa::factory()->create(['gambar' => 'potensi.jpg']);
 
-        $this->mock(\App\Services\ImageUploadService::class, function ($mock) {
+        $this->mock(ImageUploadService::class, function ($mock) {
             $mock->shouldReceive('delete')->andThrow(new \Exception('Delete error'));
         });
 

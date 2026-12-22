@@ -3,11 +3,12 @@
 namespace Database\Factories;
 
 use App\Models\Admin;
+use App\Models\Berita;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Berita>
+ * @extends Factory<Berita>
  */
 class BeritaFactory extends Factory
 {

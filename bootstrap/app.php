@@ -12,9 +12,20 @@
  * - Custom exception handling
  */
 
+use App\Http\Middleware\AdminAuthenticate;
+use App\Http\Middleware\ApiCacheMiddleware;
+use App\Http\Middleware\ApiVersionNotice;
+use App\Http\Middleware\PublishScheduledContent;
+use App\Http\Middleware\RedirectIfAdmin;
+use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\TrackVisitor;
+use App\Http\Responses\ApiResponse;
+use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Validation\ValidationException;
 
 return Application::configure(basePath: dirname(__DIR__))
     /**
@@ -42,11 +53,11 @@ return Application::configure(basePath: dirname(__DIR__))
          * - Route::middleware('admin.guest') untuk login page
          */
         $middleware->alias([
-            'admin' => \App\Http\Middleware\AdminAuthenticate::class,
-            'admin.guest' => \App\Http\Middleware\RedirectIfAdmin::class,
-            'auto.publish' => \App\Http\Middleware\PublishScheduledContent::class,
-            'api.cache' => \App\Http\Middleware\ApiCacheMiddleware::class,
-            'api.version' => \App\Http\Middleware\ApiVersionNotice::class,
+            'admin' => AdminAuthenticate::class,
+            'admin.guest' => RedirectIfAdmin::class,
+            'auto.publish' => PublishScheduledContent::class,
+            'api.cache' => ApiCacheMiddleware::class,
+            'api.version' => ApiVersionNotice::class,
         ]);
 
         /**
@@ -60,8 +71,8 @@ return Application::configure(basePath: dirname(__DIR__))
          * - Privacy-safe (IP anonymized)
          */
         $middleware->web(append: [
-            \App\Http\Middleware\TrackVisitor::class,
-            \App\Http\Middleware\SecurityHeaders::class,
+            TrackVisitor::class,
+            SecurityHeaders::class,
         ]);
 
         /**
@@ -76,9 +87,9 @@ return Application::configure(basePath: dirname(__DIR__))
      * Custom error handling untuk API routes
      */
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->render(function (\Illuminate\Validation\ValidationException $e, $request) {
+        $exceptions->render(function (ValidationException $e, $request) {
             if ($request->is('api/*')) {
-                return \App\Http\Responses\ApiResponse::error(
+                return ApiResponse::error(
                     $e->getMessage(),
                     422,
                     $e->errors()
@@ -86,25 +97,25 @@ return Application::configure(basePath: dirname(__DIR__))
             }
         });
 
-        $exceptions->render(function (\Illuminate\Database\Eloquent\ModelNotFoundException $e, $request) {
+        $exceptions->render(function (ModelNotFoundException $e, $request) {
             if ($request->is('api/*')) {
-                return \App\Http\Responses\ApiResponse::error(
+                return ApiResponse::error(
                     'Resource not found',
                     404
                 );
             }
         });
 
-        $exceptions->render(function (\Illuminate\Auth\AuthenticationException $e, $request) {
+        $exceptions->render(function (AuthenticationException $e, $request) {
             if ($request->is('api/*')) {
-                return \App\Http\Responses\ApiResponse::error(
+                return ApiResponse::error(
                     'Unauthenticated',
                     401
                 );
             }
         });
 
-        $exceptions->render(function (\Throwable $e, $request) {
+        $exceptions->render(function (Throwable $e, $request) {
             if ($request->is('api/*')) {
                 $code = method_exists($e, 'getStatusCode') ? $e->getStatusCode() : 500;
                 $message = $e->getMessage() ?: 'Internal Server Error';
@@ -113,7 +124,7 @@ return Application::configure(basePath: dirname(__DIR__))
                     $message = 'An unexpected error occurred.';
                 }
 
-                return \App\Http\Responses\ApiResponse::error($message, $code);
+                return ApiResponse::error($message, $code);
             }
         });
     })->create();

@@ -2,7 +2,11 @@
 
 namespace App\Services;
 
+use App\Models\Berita;
 use App\Repositories\BeritaRepository;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -35,7 +39,7 @@ class BeritaService
     /**
      * Mengambil semua berita tanpa filter
      *
-     * @return \Illuminate\Database\Eloquent\Collection
+     * @return Collection
      */
     public function getAllBerita()
     {
@@ -46,7 +50,7 @@ class BeritaService
      * Mengambil berita dengan pagination untuk halaman admin (diurutkan paling baru)
      *
      * @param  int  $perPage  - jumlah item per halaman (default: 15)
-     * @return \Illuminate\Pagination\LengthAwarePaginator
+     * @return LengthAwarePaginator
      */
     public function getPaginatedBerita($perPage = 15, array $filters = [])
     {
@@ -57,7 +61,7 @@ class BeritaService
      * Mengambil berita yang sudah published untuk halaman public
      *
      * @param  int  $perPage  - jumlah item per halaman (default: 10)
-     * @return \Illuminate\Pagination\LengthAwarePaginator
+     * @return LengthAwarePaginator
      */
     public function getPublishedBerita($perPage = 10)
     {
@@ -68,7 +72,7 @@ class BeritaService
      * Mengambil satu berita berdasarkan ID
      *
      * @param  int  $id  - ID berita
-     * @return \App\Models\Berita
+     * @return Berita
      */
     public function getBeritaById($id)
     {
@@ -80,7 +84,7 @@ class BeritaService
      * Otomatis increment views count saat berita dilihat
      *
      * @param  string  $slug  - slug berita
-     * @return \App\Models\Berita
+     * @return Berita
      */
     public function getBeritaBySlug($slug)
     {
@@ -99,7 +103,7 @@ class BeritaService
      * - Clear cache terkait
      *
      * @param  array  $data  - data berita dari form
-     * @return \App\Models\Berita
+     * @return Berita
      */
     public function createBerita(array $data)
     {
@@ -149,7 +153,7 @@ class BeritaService
      *
      * @param  int  $id  - ID berita yang akan diupdate
      * @param  array  $data  - data berita dari form
-     * @return \App\Models\Berita
+     * @return Berita
      */
     public function updateBerita($id, array $data)
     {
@@ -259,7 +263,7 @@ class BeritaService
      * Mengambil berita terbaru untuk homepage atau widget
      *
      * @param  int  $limit  - jumlah berita yang diambil (default: 5)
-     * @return \Illuminate\Database\Eloquent\Collection
+     * @return Collection
      */
     public function getLatestBerita($limit = 5)
     {
@@ -271,7 +275,7 @@ class BeritaService
      *
      * @param  string  $keyword  - kata kunci pencarian
      * @param  int  $perPage  - jumlah item per halaman
-     * @return \Illuminate\Pagination\LengthAwarePaginator
+     * @return LengthAwarePaginator
      */
     public function searchBerita($keyword, $perPage = 12)
     {
@@ -283,7 +287,7 @@ class BeritaService
      *
      * @param  array  $filters  - array filter yang akan diaplikasikan
      * @param  int  $perPage  - jumlah item per halaman
-     * @return \Illuminate\Pagination\LengthAwarePaginator
+     * @return LengthAwarePaginator
      */
     public function searchWithFilters(array $filters, $perPage = 12)
     {
@@ -295,7 +299,7 @@ class BeritaService
      *
      * @param  string  $query  - partial keyword dari user
      * @param  int  $limit  - jumlah saran maksimal
-     * @return \Illuminate\Database\Eloquent\Collection
+     * @return Collection
      */
     public function getSearchSuggestions($query, $limit = 5)
     {
@@ -308,7 +312,7 @@ class BeritaService
      * - Compress dan optimize gambar
      * - Simpan ke folder berita di storage
      *
-     * @param  \Illuminate\Http\UploadedFile  $image  - file gambar dari form
+     * @param  UploadedFile  $image  - file gambar dari form
      * @return string - path gambar yang tersimpan
      */
     protected function uploadImage($image)

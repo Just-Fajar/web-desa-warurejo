@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Middleware;
 
+use App\Models\Admin;
 use App\Models\DailyVisitorStat;
 use App\Models\Visitor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -52,7 +53,7 @@ class TrackVisitorTest extends TestCase
 
     public function test_admin_routes_are_excluded()
     {
-        $admin = \App\Models\Admin::factory()->create();
+        $admin = Admin::factory()->create();
         $this->actingAs($admin, 'admin')
             ->get(route('admin.dashboard'));
 

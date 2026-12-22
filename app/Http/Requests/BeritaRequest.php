@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
 
 class BeritaRequest extends FormRequest
 {
@@ -65,7 +66,7 @@ class BeritaRequest extends FormRequest
         // Auto-generate slug from judul if not provided
         if (empty($this->slug) && ! empty($this->judul)) {
             $this->merge([
-                'slug' => \Illuminate\Support\Str::slug($this->judul),
+                'slug' => Str::slug($this->judul),
             ]);
         }
 

@@ -11,6 +11,7 @@ use App\Models\PotensiDesa;
 use App\Models\ProfilDesa;
 use App\Models\Publikasi;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 
 class StatistikController extends Controller
 {
@@ -36,7 +37,7 @@ class StatistikController extends Controller
      *
      * Get dashboard / public stats summary.
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function summary()
     {

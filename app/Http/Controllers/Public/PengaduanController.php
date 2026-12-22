@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StorePengaduanRequest;
 use App\Models\Pengaduan;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class PengaduanController extends Controller
 {
@@ -91,7 +92,7 @@ class PengaduanController extends Controller
 
         $seoData = SEOHelper::generateMetaTags([
             'title' => $pengaduan->judul.' - Forum Pengaduan Desa Warurejo',
-            'description' => \Illuminate\Support\Str::limit(strip_tags($pengaduan->isi), 160),
+            'description' => Str::limit(strip_tags($pengaduan->isi), 160),
             'keywords' => 'pengaduan, desa warurejo, '.$pengaduan->judul,
             'type' => 'article',
         ]);

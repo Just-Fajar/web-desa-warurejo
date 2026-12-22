@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Repositories\StrukturOrganisasiRepository;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
@@ -43,7 +44,7 @@ class StrukturOrganisasiService
      */
     public function getStructuredData()
     {
-        return \Illuminate\Support\Facades\Cache::rememberForever('struktur_organisasi', function () {
+        return Cache::rememberForever('struktur_organisasi', function () {
             return $this->repository->getStructuredData();
         });
     }

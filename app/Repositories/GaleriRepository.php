@@ -3,6 +3,8 @@
 namespace App\Repositories;
 
 use App\Models\Galeri;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class GaleriRepository extends BaseRepository
 {
@@ -16,7 +18,7 @@ class GaleriRepository extends BaseRepository
 
     /**
      * @param  int  $perPage  - jumlah item per halaman (default: 24)
-     * @return \Illuminate\Pagination\LengthAwarePaginator
+     * @return LengthAwarePaginator
      */
     public function getActive($perPage = 24)
     {
@@ -34,7 +36,7 @@ class GaleriRepository extends BaseRepository
      * - Limit jumlah hasil
      *
      * @param  int  $limit  - jumlah galeri yang diambil (default: 6)
-     * @return \Illuminate\Database\Eloquent\Collection
+     * @return Collection
      */
     public function getLatest($limit = 6)
     {
@@ -53,7 +55,7 @@ class GaleriRepository extends BaseRepository
      *
      * @param  string  $kategori  - nama kategori
      * @param  int  $perPage  - jumlah item per halaman
-     * @return \Illuminate\Pagination\LengthAwarePaginator
+     * @return LengthAwarePaginator
      */
     public function getByKategori($kategori, $perPage = 24)
     {
@@ -69,7 +71,7 @@ class GaleriRepository extends BaseRepository
      * Mengambil daftar kategori beserta jumlah galeri per kategori
      * Untuk filter/navigation di halaman public
      *
-     * @return \Illuminate\Database\Eloquent\Collection
+     * @return Collection
      */
     public function getCategoriesWithCount()
     {
@@ -86,7 +88,7 @@ class GaleriRepository extends BaseRepository
      *
      * @param  int  $adminId  - ID admin
      * @param  int  $perPage  - jumlah item per halaman
-     * @return \Illuminate\Pagination\LengthAwarePaginator
+     * @return LengthAwarePaginator
      */
     public function getByAdmin($adminId, $perPage = 15)
     {
@@ -104,7 +106,7 @@ class GaleriRepository extends BaseRepository
      * @param  string  $startDate  - tanggal mulai
      * @param  string  $endDate  - tanggal akhir
      * @param  int  $perPage  - jumlah item per halaman
-     * @return \Illuminate\Pagination\LengthAwarePaginator
+     * @return LengthAwarePaginator
      */
     public function getByDateRange($startDate, $endDate, $perPage = 24)
     {
@@ -121,7 +123,7 @@ class GaleriRepository extends BaseRepository
      * Sort berdasarkan tanggal galeri (bukan created_at)
      *
      * @param  int  $limit  - jumlah galeri yang diambil
-     * @return \Illuminate\Database\Eloquent\Collection
+     * @return Collection
      */
     public function getRecent($limit = 12)
     {

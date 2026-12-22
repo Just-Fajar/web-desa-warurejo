@@ -19,6 +19,12 @@ use App\Services\HtmlSanitizerService;
 use App\Services\ImageUploadService;
 use App\Services\PotensiDesaService;
 use App\Services\StrukturOrganisasiService;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -93,25 +99,25 @@ class AppServiceProvider extends ServiceProvider
     {
         // Force HTTPS in production environment
         if ($this->app->environment('production')) {
-            \Illuminate\Support\Facades\URL::forceScheme('https');
+            URL::forceScheme('https');
         }
 
         // Register custom blade directive for CSP nonce
-        \Illuminate\Support\Facades\Blade::directive('nonce', function () {
+        Blade::directive('nonce', function () {
             return 'nonce="<?php echo csp_nonce(); ?>"';
         });
 
         // Integrate CSP nonce with Vite compiler
-        \Illuminate\Support\Facades\Vite::useCspNonce(csp_nonce());
+        Vite::useCspNonce(csp_nonce());
 
         // Define rate limiter for public forms (pengaduan submission)
-        \Illuminate\Support\Facades\RateLimiter::for('public-forms', function (\Illuminate\Http\Request $request) {
-            return \Illuminate\Cache\RateLimiting\Limit::perMinute(5)->by($request->ip());
+        RateLimiter::for('public-forms', function (Request $request) {
+            return Limit::perMinute(5)->by($request->ip());
         });
 
         // Define rate limiter for public page views (anti-scraping)
-        \Illuminate\Support\Facades\RateLimiter::for('public-pages', function (\Illuminate\Http\Request $request) {
-            return \Illuminate\Cache\RateLimiting\Limit::perMinute(60)->by($request->ip());
+        RateLimiter::for('public-pages', function (Request $request) {
+            return Limit::perMinute(60)->by($request->ip());
         });
     }
 }

@@ -6,6 +6,7 @@ use App\Models\Admin;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
+use Psr\Log\LoggerInterface;
 use Tests\TestCase;
 
 class SecurityHardeningTest extends TestCase
@@ -103,7 +104,7 @@ class SecurityHardeningTest extends TestCase
         // Mock the security log channel
         Log::shouldReceive('channel')
             ->with('security')
-            ->andReturn($logger = \Mockery::mock(\Psr\Log\LoggerInterface::class));
+            ->andReturn($logger = \Mockery::mock(LoggerInterface::class));
 
         // Expect warning for failed login
         $logger->shouldReceive('warning')
@@ -140,7 +141,7 @@ class SecurityHardeningTest extends TestCase
      */
     public function test_admin_password_updates_require_min_length(): void
     {
-        /** @var \App\Models\Admin $admin */
+        /** @var Admin $admin */
         $admin = Admin::factory()->create([
             'password' => bcrypt('OldPassword@123!'),
         ]);

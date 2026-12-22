@@ -6,6 +6,8 @@ use App\Models\StrukturOrganisasi;
 use App\Repositories\StrukturOrganisasiRepository;
 use App\Services\ImageUploadService;
 use App\Services\StrukturOrganisasiService;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Mockery;
@@ -53,7 +55,7 @@ class StrukturOrganisasiServiceTest extends TestCase
 
     public function test_get_structured_data()
     {
-        \Illuminate\Support\Facades\Cache::flush();
+        Cache::flush();
         $expected = collect([new StrukturOrganisasi(['nama' => 'Test'])]);
         $this->repository->shouldReceive('getStructuredData')->once()->andReturn($expected);
 
@@ -78,7 +80,7 @@ class StrukturOrganisasiServiceTest extends TestCase
 
     public function test_create_with_foto()
     {
-        $mockFile = Mockery::mock(\Illuminate\Http\UploadedFile::class);
+        $mockFile = Mockery::mock(UploadedFile::class);
         $this->imageUploadService->shouldReceive('upload')
             ->once()->with($mockFile, 'struktur-organisasi', 800, 800)
             ->andReturn('struktur-organisasi/foto.jpg');
@@ -138,7 +140,7 @@ class StrukturOrganisasiServiceTest extends TestCase
         $item = new StrukturOrganisasi(['nama' => 'Old', 'foto' => 'old.jpg']);
         $this->repository->shouldReceive('find')->once()->with(1)->andReturn($item);
 
-        $mockFile = Mockery::mock(\Illuminate\Http\UploadedFile::class);
+        $mockFile = Mockery::mock(UploadedFile::class);
         $this->imageUploadService->shouldReceive('upload')
             ->once()->with($mockFile, 'struktur-organisasi', 800, 800)
             ->andReturn('struktur-organisasi/new.jpg');

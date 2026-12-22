@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Admin;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\ImageManager;
 
@@ -30,7 +32,7 @@ class ProfileController extends Controller
     public function update(Request $request)
     {
         try {
-            /** @var \App\Models\Admin $admin */
+            /** @var Admin $admin */
             $admin = auth()->guard('admin')->user();
 
             $validated = $request->validate([
@@ -42,7 +44,7 @@ class ProfileController extends Controller
 
             return redirect()->route('admin.profile.show')
                 ->with('success', 'Profil berhasil diperbarui!');
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             throw $e;
         } catch (\Exception $e) {
             Log::error('Error updating admin profile', [
@@ -61,7 +63,7 @@ class ProfileController extends Controller
     public function updatePassword(Request $request)
     {
         try {
-            /** @var \App\Models\Admin $admin */
+            /** @var Admin $admin */
             $admin = auth()->guard('admin')->user();
 
             // Cek apakah mode lupa password
@@ -114,7 +116,7 @@ class ProfileController extends Controller
 
             return redirect()->route('admin.profile.show')
                 ->with('success', $message);
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             throw $e;
         } catch (\Exception $e) {
             Log::error('Error updating admin password', [
@@ -131,7 +133,7 @@ class ProfileController extends Controller
     public function updatePhoto(Request $request)
     {
         try {
-            /** @var \App\Models\Admin $admin */
+            /** @var Admin $admin */
             $admin = auth()->guard('admin')->user();
 
             $validated = $request->validate([
@@ -179,7 +181,7 @@ class ProfileController extends Controller
                 'message' => 'Foto profil berhasil diupdate!',
                 'photo_url' => asset('storage/'.$path),
             ]);
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             throw $e;
         } catch (\Exception $e) {
             Log::error('Error updating admin photo', [
@@ -198,7 +200,7 @@ class ProfileController extends Controller
     public function deletePhoto(Request $request)
     {
         try {
-            /** @var \App\Models\Admin $admin */
+            /** @var Admin $admin */
             $admin = auth()->guard('admin')->user();
 
             if ($admin->avatar && Storage::disk('public')->exists($admin->avatar)) {

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -29,7 +30,7 @@ class ImageUploadService
      * - Optimize berdasarkan format (JPEG/PNG/WebP)
      * - Simpan ke storage Laravel
      *
-     * @param  \Illuminate\Http\UploadedFile  $image  - file gambar dari form
+     * @param  UploadedFile  $image  - file gambar dari form
      * @param  string  $folder  - folder tujuan di storage (default: 'uploads')
      * @param  int|null  $maxWidth  - lebar maksimal pixel (default: 1200)
      * @param  int|null  $maxHeight  - tinggi maksimal pixel (default: null = auto)
@@ -194,7 +195,7 @@ class ImageUploadService
      * Format: timestamp_random10karakter.extension
      * Contoh: 1703145234_aBcDeFgHiJ.jpg
      *
-     * @param  \Illuminate\Http\UploadedFile  $image
+     * @param  UploadedFile  $image
      * @return string - nama file yang unik
      */
     protected function generateFilename($image)
@@ -233,7 +234,7 @@ class ImageUploadService
      * - Always save as WebP untuk ukuran lebih kecil
      * - Default 300x300 dengan quality 80
      *
-     * @param  \Illuminate\Http\UploadedFile  $image
+     * @param  UploadedFile  $image
      * @param  string  $folder  - folder tujuan (default: 'thumbnails')
      * @param  int  $width  - lebar thumbnail pixel
      * @param  int  $height  - tinggi thumbnail pixel

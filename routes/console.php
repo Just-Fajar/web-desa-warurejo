@@ -13,14 +13,14 @@ Artisan::command('inspire', function () {
 Schedule::call(function () {
     $service = app(VisitorStatisticsService::class);
     $deleted = $service->cleanupOldData(90);
-    \Log::info("Visitor cleanup: deleted {$deleted} old records");
+    Log::info("Visitor cleanup: deleted {$deleted} old records");
 })->dailyAt('06:00');
 
 // Schedule daily stats aggregation (backup yesterday's data)
 Schedule::call(function () {
     $service = app(VisitorStatisticsService::class);
     $service->aggregateYesterdayStats();
-    \Log::info("Visitor stats: aggregated yesterday's data");
+    Log::info("Visitor stats: aggregated yesterday's data");
 })->dailyAt('06:05');
 
 // Auto-publish konten yang dijadwalkan (cek setiap menit)

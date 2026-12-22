@@ -8,6 +8,7 @@ use App\Models\Galeri;
 use App\Models\Pengaduan;
 use App\Models\PotensiDesa;
 use App\Models\Publikasi;
+use App\Models\StrukturOrganisasi;
 use Illuminate\Database\Seeder;
 
 class DummyDataSeeder extends Seeder
@@ -42,7 +43,7 @@ class DummyDataSeeder extends Seeder
                 ['Publikasi', Publikasi::count()],
                 ['Pengaduan', Pengaduan::count()],
                 ['Visitor Stats', DailyVisitorStat::count().' hari'],
-                ['Struktur Organisasi', \App\Models\StrukturOrganisasi::count()],
+                ['Struktur Organisasi', StrukturOrganisasi::count()],
             ]
         );
     }
