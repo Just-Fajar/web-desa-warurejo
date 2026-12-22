@@ -437,4 +437,117 @@ class PotensiCrudTest extends TestCase
             'message' => 'Terjadi kesalahan: Delete error',
         ]);
     }
+
+    // ==================== HTML SANITIZATION (XSS PROTECTION) ====================
+
+    public function test_store_sanitizes_xss_payload_in_deskripsi(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->admin, 'admin');
+
+        $payload = '<script>alert(1)</script><iframe src="https://evil.test"></iframe>'
+            .'<img src="x" onerror="alert(1)"><a href="javascript:alert(1)">klik</a>'
+            .'<p>Konten aman</p>';
+
+        $response = $this->post(route('admin.potensi.store'), [
+            'nama' => 'Potensi Aman',
+            'kategori' => 'umkm',
+            'deskripsi' => $payload,
+            'gambar' => UploadedFile::fake()->image('potensi.jpg'),
+            'nama_pengelola' => 'Pak UMKM',
+            'whatsapp' => '081234567890',
+            'status' => 'published',
+        ]);
+
+        $response->assertRedirect(route('admin.potensi.index'));
+
+        $potensi = PotensiDesa::where('slug', 'potensi-aman')->firstOrFail();
+
+        $this->assertStringNotContainsString('<script', $potensi->deskripsi);
+        $this->assertStringNotContainsString('<iframe', $potensi->deskripsi);
+        $this->assertStringNotContainsString('onerror=', $potensi->deskripsi);
+        $this->assertStringNotContainsString('javascript:', $potensi->deskripsi);
+        $this->assertStringContainsString('<p>Konten aman</p>', $potensi->deskripsi);
+
+        $publicResponse = $this->get(route('potensi.show', $potensi->slug));
+        $publicResponse->assertOk();
+        $publicResponse->assertDontSee('<script>alert(1)</script>', false);
+        $publicResponse->assertDontSee('<iframe', false);
+        $publicResponse->assertDontSee('onerror="alert(1)"', false);
+        $publicResponse->assertDontSee('javascript:alert(1)', false);
+        $publicResponse->assertSee('<p>Konten aman</p>', false);
+
+        $adminResponse = $this->get(route('admin.potensi.show', $potensi));
+        $adminResponse->assertOk();
+        $adminResponse->assertDontSee('<script>alert(1)</script>', false);
+        $adminResponse->assertDontSee('onerror="alert(1)"', false);
+    }
+
+    public function test_update_sanitizes_xss_payload_in_deskripsi(): void
+    {
+        $this->actingAs($this->admin, 'admin');
+        $potensi = PotensiDesa::factory()->create(['deskripsi' => '<p>Awal</p>']);
+
+        $payload = '<script>alert(2)</script><p onclick="steal()">Diperbarui</p>';
+
+        $response = $this->put(route('admin.potensi.update', $potensi), [
+            'nama' => $potensi->nama,
+            'kategori' => $potensi->kategori,
+            'deskripsi' => $payload,
+            'nama_pengelola' => $potensi->nama_pengelola ?: 'Pak Admin',
+            'whatsapp' => $potensi->whatsapp ?: '081234567890',
+            'status' => 'published',
+        ]);
+
+        $response->assertRedirect(route('admin.potensi.index'));
+
+        $potensi->refresh();
+        $this->assertStringNotContainsString('<script', $potensi->deskripsi);
+        $this->assertStringNotContainsString('onclick=', $potensi->deskripsi);
+        $this->assertStringContainsString('Diperbarui', $potensi->deskripsi);
+    }
+
+    public function test_store_preserves_safe_rich_text_html_in_deskripsi(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->admin, 'admin');
+
+        $safeHtml = '<p>Produk <strong>unggulan</strong> desa</p><ul><li>Item 1</li><li>Item 2</li></ul>';
+
+        $response = $this->post(route('admin.potensi.store'), [
+            'nama' => 'Potensi Rich Text',
+            'kategori' => 'pertanian',
+            'deskripsi' => $safeHtml,
+            'gambar' => UploadedFile::fake()->image('potensi.jpg'),
+            'nama_pengelola' => 'Pak Tani',
+            'whatsapp' => '081234567890',
+            'status' => 'published',
+        ]);
+
+        $response->assertRedirect(route('admin.potensi.index'));
+
+        $potensi = PotensiDesa::where('slug', 'potensi-rich-text')->firstOrFail();
+        $this->assertSame($safeHtml, $potensi->deskripsi);
+    }
+
+    public function test_store_adds_noopener_noreferrer_to_blank_target_links(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->admin, 'admin');
+
+        $response = $this->post(route('admin.potensi.store'), [
+            'nama' => 'Potensi Tautan',
+            'kategori' => 'wisata',
+            'deskripsi' => '<p><a href="https://example.com" target="_blank">Kunjungi</a></p>',
+            'gambar' => UploadedFile::fake()->image('potensi.jpg'),
+            'nama_pengelola' => 'Pak Wisata',
+            'whatsapp' => '081234567890',
+            'status' => 'published',
+        ]);
+
+        $response->assertRedirect(route('admin.potensi.index'));
+
+        $potensi = PotensiDesa::where('slug', 'potensi-tautan')->firstOrFail();
+        $this->assertStringContainsString('rel="noopener noreferrer"', $potensi->deskripsi);
+    }
 }

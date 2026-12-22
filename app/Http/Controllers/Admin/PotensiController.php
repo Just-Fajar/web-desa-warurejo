@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\PotensiRequest;
 use App\Models\PotensiDesa;
 use App\Models\PotensiDesaFoto;
+use App\Services\HtmlSanitizerService;
 use App\Services\ImageUploadService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -16,13 +17,18 @@ class PotensiController extends Controller
 {
     protected $imageUploadService;
 
+    protected $htmlSanitizer;
+
     /**
-     * Constructor - Inject ImageUploadService
+     * Constructor - Inject ImageUploadService dan HtmlSanitizerService
      * Controller untuk handle HTTP requests potensi desa di admin panel
      */
-    public function __construct(ImageUploadService $imageUploadService)
-    {
+    public function __construct(
+        ImageUploadService $imageUploadService,
+        HtmlSanitizerService $htmlSanitizer
+    ) {
         $this->imageUploadService = $imageUploadService;
+        $this->htmlSanitizer = $htmlSanitizer;
     }
 
     /**
@@ -77,6 +83,11 @@ class PotensiController extends Controller
     {
         try {
             $data = $request->validated();
+
+            // Sanitasi deskripsi rich-text di batas simpan untuk mencegah Stored XSS
+            if (isset($data['deskripsi'])) {
+                $data['deskripsi'] = $this->htmlSanitizer->sanitize($data['deskripsi']);
+            }
 
             if ($data['status'] === 'published' && empty($data['published_at'])) {
                 $data['published_at'] = now();
@@ -163,6 +174,11 @@ class PotensiController extends Controller
     {
         try {
             $data = $request->validated();
+
+            // Sanitasi deskripsi rich-text di batas simpan untuk mencegah Stored XSS
+            if (isset($data['deskripsi'])) {
+                $data['deskripsi'] = $this->htmlSanitizer->sanitize($data['deskripsi']);
+            }
 
             // Handle status & published_at
             if ($data['status'] === 'published' && ! $potensi->published_at) {
