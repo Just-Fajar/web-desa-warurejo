@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\PublikasiRequest;
 use App\Models\Publikasi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -66,24 +67,14 @@ class PublikasiController extends Controller
      * - Clear cache homepage
      * Route: POST /admin/publikasi
      */
-    public function store(Request $request)
+    public function store(PublikasiRequest $request)
     {
-        $validated = $request->validate([
-            'judul' => 'required|string|max:255',
-            'kategori' => 'required|in:APBDes,RPJMDes,RKPDes',
-            'tahun' => 'required|integer|min:2000|max:'.(date('Y') + 5),
-            'deskripsi' => 'nullable|string',
-            'file_dokumen' => 'required|file|mimes:pdf|max:10240', // 10MB max
-            'thumbnail' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
-            'tanggal_publikasi' => 'required|date',
-            'status' => 'required|in:draft,scheduled,published',
-            'published_at' => 'required_if:status,scheduled|nullable|date|after:now',
-        ]);
+        $validated = $request->validated();
 
         // Handle published_at based on status
-        if ($validated['status'] === 'published' && empty($validated['published_at'])) {
+        if ($validated['status'] === Publikasi::STATUS_PUBLISHED && empty($validated['published_at'])) {
             $validated['published_at'] = now();
-        } elseif ($validated['status'] === 'draft') {
+        } elseif ($validated['status'] === Publikasi::STATUS_DRAFT) {
             $validated['published_at'] = null;
         }
         // scheduled: published_at comes from form input
@@ -139,26 +130,16 @@ class PublikasiController extends Controller
      * - Clear cache setelah update
      * Route: PUT /admin/publikasi/{id}
      */
-    public function update(Request $request, string $id)
+    public function update(PublikasiRequest $request, string $id)
     {
         $publikasi = Publikasi::findOrFail($id);
 
-        $validated = $request->validate([
-            'judul' => 'required|string|max:255',
-            'kategori' => 'required|in:APBDes,RPJMDes,RKPDes',
-            'tahun' => 'required|integer|min:2000|max:'.(date('Y') + 5),
-            'deskripsi' => 'nullable|string',
-            'file_dokumen' => 'nullable|file|mimes:pdf|max:10240',
-            'thumbnail' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
-            'tanggal_publikasi' => 'required|date',
-            'status' => 'required|in:draft,scheduled,published',
-            'published_at' => 'required_if:status,scheduled|nullable|date',
-        ]);
+        $validated = $request->validated();
 
         // Handle published_at based on status
-        if ($validated['status'] === 'published' && ! $publikasi->published_at) {
+        if ($validated['status'] === Publikasi::STATUS_PUBLISHED && ! $publikasi->published_at) {
             $validated['published_at'] = now();
-        } elseif ($validated['status'] === 'draft') {
+        } elseif ($validated['status'] === Publikasi::STATUS_DRAFT) {
             $validated['published_at'] = null;
         }
         // scheduled: published_at comes from form input
