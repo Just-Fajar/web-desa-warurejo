@@ -23,7 +23,6 @@
             <file>app/Models/User.php</file>
             <file>app/Models/GaleriImage.php</file>
             <file>app/Models/PotensiDesaFoto.php</file>
-            <file>app/Http/Controllers/Public/KontakController.php</file>
             <file>app/Http/Controllers/SitemapController.php</file>
         </exclude>
     </source>

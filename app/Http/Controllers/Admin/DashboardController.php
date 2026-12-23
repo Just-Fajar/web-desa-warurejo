@@ -207,47 +207,6 @@ class DashboardController extends Controller
     }
 
     /**
-     * Private method: Menghitung statistik konten per bulan untuk 6 bulan terakhir
-     * Menghasilkan data untuk chart content statistics (berita, potensi, galeri)
-     *
-     * @return array - berisi labels (bulan) dan data per kategori konten
-     */
-    private function getMonthlyStats()
-    {
-        $months = [];
-        $beritaData = [];
-        $potensiData = [];
-        $galeriData = [];
-
-        // Data 6 bulan terakhir
-        for ($i = 5; $i >= 0; $i--) {
-            $date = Carbon::now()->subMonths($i);
-            $monthYear = $date->format('M Y');
-            $months[] = $monthYear;
-
-            // Hitung data per bulan
-            $beritaData[] = Berita::whereYear('created_at', $date->year)
-                ->whereMonth('created_at', $date->month)
-                ->count();
-
-            $potensiData[] = PotensiDesa::whereYear('created_at', $date->year)
-                ->whereMonth('created_at', $date->month)
-                ->count();
-
-            $galeriData[] = Galeri::whereYear('created_at', $date->year)
-                ->whereMonth('created_at', $date->month)
-                ->count();
-        }
-
-        return [
-            'months' => $months,
-            'berita' => $beritaData,
-            'potensi' => $potensiData,
-            'galeri' => $galeriData,
-        ];
-    }
-
-    /**
      * AJAX: Mengambil jumlah pengunjung berdasarkan bulan/tahun tertentu
      * Digunakan saat user mengubah filter bulan/tahun di card statistik
      *
