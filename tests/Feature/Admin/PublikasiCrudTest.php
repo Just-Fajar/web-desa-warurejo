@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Http\Requests\PublikasiRequest;
 use App\Models\Admin;
 use App\Models\Publikasi;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -15,6 +16,20 @@ class PublikasiCrudTest extends TestCase
     use RefreshDatabase;
 
     protected $admin;
+
+    /** @var array<int, string> */
+    private array $tmpUploads = [];
+
+    protected function tearDown(): void
+    {
+        foreach ($this->tmpUploads as $path) {
+            if (is_file($path)) {
+                @unlink($path);
+            }
+        }
+
+        parent::tearDown();
+    }
 
     protected function setUp(): void
     {
@@ -398,5 +413,182 @@ class PublikasiCrudTest extends TestCase
 
         $publikasi->refresh();
         $this->assertEquals(10, $publikasi->jumlah_download);
+    }
+
+    // ==================== PUBLIKASI REQUEST VALIDATION (MIME & SCHEDULE) ====================
+
+    /**
+     * Buat UploadedFile sungguhan (bukan Testing\File) agar finfo memeriksa isi byte asli
+     * walaupun nama file dan Content-Type dipalsukan oleh klien.
+     */
+    private function makeSpoofedUpload(string $originalName, string $clientMime, string $content): UploadedFile
+    {
+        $tmpPath = tempnam(sys_get_temp_dir(), 'upload_test_');
+        file_put_contents($tmpPath, $content);
+        $this->tmpUploads[] = $tmpPath;
+
+        return new UploadedFile($tmpPath, $originalName, $clientMime, null, true);
+    }
+
+    public function test_store_rejects_fake_pdf_with_invalid_mimetype(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->admin, 'admin');
+
+        $fakePdf = $this->makeSpoofedUpload('fake.pdf', 'application/pdf', '<?php echo "not a pdf";');
+
+        $response = $this->post(route('admin.publikasi.store'), [
+            'judul' => 'Dokumen Palsu',
+            'kategori' => 'APBDes',
+            'tahun' => 2025,
+            'tanggal_publikasi' => '2025-01-01',
+            'status' => 'published',
+            'file_dokumen' => $fakePdf,
+        ]);
+
+        $response->assertSessionHasErrors('file_dokumen');
+        $this->assertDatabaseMissing('publikasis', ['judul' => 'Dokumen Palsu']);
+    }
+
+    public function test_update_rejects_fake_pdf_with_invalid_mimetype(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->admin, 'admin');
+
+        $publikasi = Publikasi::factory()->create(['judul' => 'Publikasi Awal']);
+        $fakePdf = $this->makeSpoofedUpload('fake.pdf', 'application/pdf', 'plain text disguised as pdf');
+
+        $response = $this->put(route('admin.publikasi.update', $publikasi), [
+            'judul' => 'Publikasi Diubah',
+            'kategori' => $publikasi->kategori,
+            'tahun' => 2025,
+            'tanggal_publikasi' => '2025-01-01',
+            'status' => 'published',
+            'file_dokumen' => $fakePdf,
+        ]);
+
+        $response->assertSessionHasErrors('file_dokumen');
+        $this->assertDatabaseHas('publikasis', ['id' => $publikasi->id, 'judul' => 'Publikasi Awal']);
+    }
+
+    public function test_store_rejects_fake_thumbnail_with_invalid_mimetype(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->admin, 'admin');
+
+        $validPdf = UploadedFile::fake()->createWithContent('doc.pdf', "%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF");
+        $fakeThumb = $this->makeSpoofedUpload('fake.jpg', 'image/jpeg', 'not really an image');
+
+        $response = $this->post(route('admin.publikasi.store'), [
+            'judul' => 'Thumb Palsu',
+            'kategori' => 'APBDes',
+            'tahun' => 2025,
+            'tanggal_publikasi' => '2025-01-01',
+            'status' => 'published',
+            'file_dokumen' => $validPdf,
+            'thumbnail' => $fakeThumb,
+        ]);
+
+        $response->assertSessionHasErrors('thumbnail');
+    }
+
+    public function test_store_rejects_pdf_exceeding_max_size(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->admin, 'admin');
+
+        $tooBigPdf = UploadedFile::fake()->create('big.pdf', 10241, 'application/pdf');
+
+        $response = $this->post(route('admin.publikasi.store'), [
+            'judul' => 'PDF Kebesaran',
+            'kategori' => 'APBDes',
+            'tahun' => 2025,
+            'tanggal_publikasi' => '2025-01-01',
+            'status' => 'published',
+            'file_dokumen' => $tooBigPdf,
+        ]);
+
+        $response->assertSessionHasErrors('file_dokumen');
+    }
+
+    public function test_store_rejects_scheduled_with_past_published_at(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->admin, 'admin');
+
+        $validPdf = UploadedFile::fake()->createWithContent('doc.pdf', "%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF");
+
+        $response = $this->post(route('admin.publikasi.store'), [
+            'judul' => 'Jadwal Lewat',
+            'kategori' => 'APBDes',
+            'tahun' => 2025,
+            'tanggal_publikasi' => '2025-01-01',
+            'status' => 'scheduled',
+            'published_at' => now()->subDay()->toDateTimeString(),
+            'file_dokumen' => $validPdf,
+        ]);
+
+        $response->assertSessionHasErrors('published_at');
+    }
+
+    public function test_update_allows_scheduled_with_existing_past_published_at(): void
+    {
+        $this->actingAs($this->admin, 'admin');
+
+        $pastDate = now()->subDay()->startOfMinute();
+        $publikasi = Publikasi::factory()->create([
+            'status' => Publikasi::STATUS_SCHEDULED,
+            'published_at' => $pastDate,
+        ]);
+
+        $response = $this->put(route('admin.publikasi.update', $publikasi), [
+            'judul' => 'Judul Jadwal Diperbarui',
+            'kategori' => $publikasi->kategori,
+            'tahun' => 2025,
+            'tanggal_publikasi' => '2025-01-01',
+            'status' => 'scheduled',
+            'published_at' => $pastDate->toDateTimeString(),
+        ]);
+
+        $response->assertRedirect(route('admin.publikasi.index'));
+        $this->assertDatabaseHas('publikasis', [
+            'id' => $publikasi->id,
+            'judul' => 'Judul Jadwal Diperbarui',
+            'status' => Publikasi::STATUS_SCHEDULED,
+        ]);
+    }
+
+    public function test_store_clears_published_at_when_status_is_draft(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->admin, 'admin');
+
+        $validPdf = UploadedFile::fake()->createWithContent('doc.pdf', "%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF");
+
+        $response = $this->post(route('admin.publikasi.store'), [
+            'judul' => 'Draft Tanpa Jadwal',
+            'kategori' => 'RKPDes',
+            'tahun' => 2025,
+            'tanggal_publikasi' => '2025-01-01',
+            'status' => 'draft',
+            'published_at' => now()->addDays(2)->toDateTimeString(),
+            'file_dokumen' => $validPdf,
+        ]);
+
+        $response->assertRedirect(route('admin.publikasi.index'));
+        $this->assertDatabaseHas('publikasis', [
+            'judul' => 'Draft Tanpa Jadwal',
+            'status' => Publikasi::STATUS_DRAFT,
+            'published_at' => null,
+        ]);
+    }
+
+    public function test_publikasi_request_enforces_mimetypes_rules(): void
+    {
+        $postRequest = PublikasiRequest::create('/admin/publikasi', 'POST');
+        $postRules = $postRequest->rules();
+
+        $this->assertStringContainsString('mimetypes:application/pdf', $postRules['file_dokumen']);
+        $this->assertStringContainsString('mimetypes:image/jpeg,image/png', $postRules['thumbnail']);
     }
 }
