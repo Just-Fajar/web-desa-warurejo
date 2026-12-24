@@ -1,5 +1,31 @@
 # Changelog
 
+## [1.0.1](https://github.com/Just-Fajar/web-desa-warurejo/compare/v1.0.0...v1.0.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **deps:** update npm lockfile via npm audit fix ([aff5a05](https://github.com/Just-Fajar/web-desa-warurejo/commit/aff5a057e000fd74af770e8ac3b81b573d6f7d4b))
+* **deps:** update npm lockfile via npm audit fix ([0a78fec](https://github.com/Just-Fajar/web-desa-warurejo/commit/0a78fece21a8060b4b0a80aeb7db8da2b9b258b9)), closes [#10](https://github.com/Just-Fajar/web-desa-warurejo/issues/10)
+
+
+### Chores
+
+* **deps:** add Dependabot config for composer, npm, and actions ([e1e7064](https://github.com/Just-Fajar/web-desa-warurejo/commit/e1e706434f25a33fe61be9652aa010b292048b85))
+* **deps:** add Dependabot config for composer, npm, and actions ([0583129](https://github.com/Just-Fajar/web-desa-warurejo/commit/0583129c839aef2c3ad5bcf5d5f6c4228022f3c2)), closes [#11](https://github.com/Just-Fajar/web-desa-warurejo/issues/11)
+* **deps:** bump actions/cache from 4 to 6 ([18f8893](https://github.com/Just-Fajar/web-desa-warurejo/commit/18f889341dd1f1b106111199bfd3047aad28f151))
+* **deps:** bump actions/cache from 4 to 6 ([caecb97](https://github.com/Just-Fajar/web-desa-warurejo/commit/caecb9743ac52e58b7bd24815b7c764bef419deb))
+* **deps:** bump actions/checkout from 4 to 7 ([74b6fab](https://github.com/Just-Fajar/web-desa-warurejo/commit/74b6fab3dbce6d2b216d74614996780f3335a211))
+* **deps:** bump actions/checkout from 4 to 7 ([628ddbe](https://github.com/Just-Fajar/web-desa-warurejo/commit/628ddbed3dc52e58174c6d743576d1da5982eab1))
+* **deps:** bump actions/upload-artifact from 4 to 7 ([760a2ee](https://github.com/Just-Fajar/web-desa-warurejo/commit/760a2ee0fbf3935e7ac319f27a2fa59977a40725))
+* **deps:** bump actions/upload-artifact from 4 to 7 ([c4b99c2](https://github.com/Just-Fajar/web-desa-warurejo/commit/c4b99c2564033679c9bb13da608767fb1216c394))
+* **deps:** bump the npm-minor-and-patch group with 5 updates ([f9cd6bb](https://github.com/Just-Fajar/web-desa-warurejo/commit/f9cd6bb4717908ebbfee7e5cc119199565178a5e))
+* **deps:** bump the npm-minor-and-patch group with 5 updates ([fc135dc](https://github.com/Just-Fajar/web-desa-warurejo/commit/fc135dc2faa7a33c8d34aa3ba062a9c16c2edcb9))
+* ignore local AGENTS.md and docs directory ([d2f1d52](https://github.com/Just-Fajar/web-desa-warurejo/commit/d2f1d52ea761b7563d258096aa518faa65e37025))
+* ignore local AGENTS.md and docs directory ([9ba548b](https://github.com/Just-Fajar/web-desa-warurejo/commit/9ba548b9579ba3a311836a11d7b47141472640bd))
+* remove unused legacy files, dead method, and stale phpunit entry ([54e115c](https://github.com/Just-Fajar/web-desa-warurejo/commit/54e115c1c6592be3227c4c13208282a7e1113eaf))
+* remove unused legacy files, dead method, and stale phpunit entry ([78c0375](https://github.com/Just-Fajar/web-desa-warurejo/commit/78c0375a6d34b440890af3b969f90e3efc9aa5f0)), closes [#2](https://github.com/Just-Fajar/web-desa-warurejo/issues/2)
+
 ## 1.0.0 (2026-12-23)
 
 
