@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.2](https://github.com/Just-Fajar/web-desa-warurejo/compare/v1.0.1...v1.0.2) (2026-12-25)
+
+
+### Bug Fixes
+
+* **media:** remove duplicate thumbnails and delete orphan files ([4f4b057](https://github.com/Just-Fajar/web-desa-warurejo/commit/4f4b0575d2699a4a033fd8f4fe6fe81d801f0513))
+* **media:** remove duplicate thumbnails and delete orphan files ([9b755b5](https://github.com/Just-Fajar/web-desa-warurejo/commit/9b755b55f62899aa90a5c659c5e2a995aed7b3ac)), closes [#27](https://github.com/Just-Fajar/web-desa-warurejo/issues/27)
+
 ## [1.0.1](https://github.com/Just-Fajar/web-desa-warurejo/compare/v1.0.0...v1.0.1) (2026-12-24)
 
 
