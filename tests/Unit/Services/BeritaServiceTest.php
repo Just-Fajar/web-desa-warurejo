@@ -227,4 +227,91 @@ class BeritaServiceTest extends TestCase
 
         $this->assertCount(3, $latest);
     }
+
+    public function test_create_berita_creates_single_thumbnail_matching_image_filename(): void
+    {
+        Storage::fake('public');
+
+        $berita = $this->beritaService->createBerita([
+            'admin_id' => $this->admin->id,
+            'judul' => 'Test Single Thumbnail',
+            'konten' => '<p>Konten</p>',
+            'gambar_utama' => UploadedFile::fake()->image('cover.jpg', 800, 600),
+            'status' => Berita::STATUS_PUBLISHED,
+        ]);
+
+        $expectedThumb = 'thumbnails/berita/'.basename($berita->gambar_utama);
+
+        Storage::disk('public')->assertExists($berita->gambar_utama);
+        Storage::disk('public')->assertExists($expectedThumb);
+        $this->assertCount(1, Storage::disk('public')->allFiles('berita'));
+        $this->assertSame([$expectedThumb], Storage::disk('public')->allFiles('thumbnails/berita'));
+    }
+
+    public function test_update_berita_with_new_image_deletes_old_thumbnail_and_keeps_one(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('berita/old-image.webp', 'old image');
+        Storage::disk('public')->put('thumbnails/berita/old-image.webp', 'old thumb');
+
+        $berita = Berita::factory()->create([
+            'admin_id' => $this->admin->id,
+            'gambar_utama' => 'berita/old-image.webp',
+        ]);
+
+        $updated = $this->beritaService->updateBerita($berita->id, [
+            'judul' => $berita->judul,
+            'konten' => $berita->konten,
+            'gambar_utama' => UploadedFile::fake()->image('new-image.jpg', 800, 600),
+            'status' => $berita->status,
+        ]);
+
+        $newThumb = 'thumbnails/berita/'.basename($updated->gambar_utama);
+
+        Storage::disk('public')->assertMissing('berita/old-image.webp');
+        Storage::disk('public')->assertMissing('thumbnails/berita/old-image.webp');
+        Storage::disk('public')->assertExists($updated->gambar_utama);
+        Storage::disk('public')->assertExists($newThumb);
+        $this->assertSame([$newThumb], Storage::disk('public')->allFiles('thumbnails/berita'));
+    }
+
+    public function test_update_berita_remove_image_deletes_image_and_thumbnail(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('berita/old-image.webp', 'old image');
+        Storage::disk('public')->put('thumbnails/berita/old-image.webp', 'old thumb');
+
+        $berita = Berita::factory()->create([
+            'admin_id' => $this->admin->id,
+            'gambar_utama' => 'berita/old-image.webp',
+        ]);
+
+        $updated = $this->beritaService->updateBerita($berita->id, [
+            'judul' => $berita->judul,
+            'konten' => $berita->konten,
+            'remove_image' => true,
+            'status' => $berita->status,
+        ]);
+
+        $this->assertNull($updated->gambar_utama);
+        Storage::disk('public')->assertMissing('berita/old-image.webp');
+        Storage::disk('public')->assertMissing('thumbnails/berita/old-image.webp');
+    }
+
+    public function test_delete_berita_deletes_thumbnail_with_matching_filename(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('berita/test-image.webp', 'test image');
+        Storage::disk('public')->put('thumbnails/berita/test-image.webp', 'test thumb');
+
+        $berita = Berita::factory()->create([
+            'admin_id' => $this->admin->id,
+            'gambar_utama' => 'berita/test-image.webp',
+        ]);
+
+        $this->beritaService->deleteBerita($berita->id);
+
+        Storage::disk('public')->assertMissing('berita/test-image.webp');
+        Storage::disk('public')->assertMissing('thumbnails/berita/test-image.webp');
+    }
 }

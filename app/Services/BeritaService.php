@@ -8,8 +8,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 
 class BeritaService
 {
@@ -117,11 +115,6 @@ class BeritaService
 
         if (isset($data['gambar_utama'])) {
             $data['gambar_utama'] = $this->uploadImage($data['gambar_utama']);
-
-            // Generate thumbnail (optional)
-            if ($data['gambar_utama']) {
-                $this->generateThumbnail($data['gambar_utama']);
-            }
         }
 
         // Handle status & published_at
@@ -170,28 +163,19 @@ class BeritaService
         // Handle remove image checkbox
         if (isset($data['remove_image']) && $data['remove_image']) {
             if ($berita->gambar_utama) {
-                Storage::disk('public')->delete($berita->gambar_utama);
+                $this->deleteImageWithThumbnail($berita->gambar_utama);
             }
             $data['gambar_utama'] = null;
             unset($data['remove_image']);
         }
         // Handle new image upload (check if it's a file object, not null/string)
         elseif (isset($data['gambar_utama']) && is_object($data['gambar_utama'])) {
-            // Delete old image
+            // Delete old image and auto-generated thumbnail
             if ($berita->gambar_utama) {
-                $this->imageUploadService->delete($berita->gambar_utama);
-
-                // Delete old thumbnail if exists
-                $oldThumbnail = 'thumbnails/berita/'.pathinfo($berita->gambar_utama, PATHINFO_FILENAME).'_thumb.'.pathinfo($berita->gambar_utama, PATHINFO_EXTENSION);
-                $this->imageUploadService->delete($oldThumbnail);
+                $this->deleteImageWithThumbnail($berita->gambar_utama);
             }
 
             $data['gambar_utama'] = $this->uploadImage($data['gambar_utama']);
-
-            // Generate new thumbnail
-            if ($data['gambar_utama']) {
-                $this->generateThumbnail($data['gambar_utama']);
-            }
         } else {
             // Keep existing image if no new upload - REMOVE from data array
             unset($data['gambar_utama']);
@@ -238,13 +222,9 @@ class BeritaService
     {
         $berita = $this->beritaRepository->find($id);
 
-        // Delete image if exists
+        // Delete image and thumbnail if exists
         if ($berita->gambar_utama) {
-            $this->imageUploadService->delete($berita->gambar_utama);
-
-            // Delete thumbnail if exists
-            $thumbnailPath = 'thumbnails/berita/'.pathinfo($berita->gambar_utama, PATHINFO_FILENAME).'_thumb.'.pathinfo($berita->gambar_utama, PATHINFO_EXTENSION);
-            $this->imageUploadService->delete($thumbnailPath);
+            $this->deleteImageWithThumbnail($berita->gambar_utama);
         }
 
         $deleted = $this->beritaRepository->delete($id);
@@ -329,30 +309,11 @@ class BeritaService
     }
 
     /**
-     * Protected: Generate thumbnail dari gambar yang sudah diupload
-     * - Buat versi kecil (400x300) untuk card/preview
-     * - Simpan di folder thumbnails/berita
-     * - Return null jika gagal (tidak critical)
-     *
-     * @param  string  $imagePath  - path gambar utama
-     * @return string|null - path thumbnail atau null jika gagal
+     * Hapus gambar utama berita beserta thumbnail otomatis dari ImageUploadService.
      */
-    protected function generateThumbnail($imagePath)
+    private function deleteImageWithThumbnail(string $imagePath): void
     {
-        try {
-            // Generate thumbnail using ImageUploadService
-            $thumbnailPath = $this->imageUploadService->createThumbnailFromPath(
-                $imagePath,
-                'thumbnails/berita',  // folder
-                400,                   // width
-                300                    // height
-            );
-
-            return $thumbnailPath;
-        } catch (\Exception $e) {
-            Log::error('Thumbnail generation failed: '.$e->getMessage());
-
-            return null;
-        }
+        $this->imageUploadService->delete($imagePath);
+        $this->imageUploadService->delete('thumbnails/berita/'.basename($imagePath));
     }
 }

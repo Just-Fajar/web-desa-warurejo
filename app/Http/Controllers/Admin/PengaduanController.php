@@ -133,13 +133,21 @@ class PengaduanController extends Controller
             return response()->json(['success' => false, 'message' => 'Tidak ada pengaduan yang dipilih.']);
         }
 
-        $pengaduanList = Pengaduan::whereIn('id', $ids)->get();
+        $pengaduanList = Pengaduan::with('balasan')->whereIn('id', $ids)->get();
 
         foreach ($pengaduanList as $pengaduan) {
-            // Hapus lampiran dari storage jika ada
+            // Hapus lampiran pengaduan dari storage jika ada
             if ($pengaduan->lampiran && Storage::disk('public')->exists($pengaduan->lampiran)) {
                 Storage::disk('public')->delete($pengaduan->lampiran);
             }
+
+            // Hapus lampiran balasan agar tidak menjadi file yatim
+            foreach ($pengaduan->balasan as $balasan) {
+                if ($balasan->lampiran && Storage::disk('public')->exists($balasan->lampiran)) {
+                    Storage::disk('public')->delete($balasan->lampiran);
+                }
+            }
+
             $pengaduan->delete();
         }
 
