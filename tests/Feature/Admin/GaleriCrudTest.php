@@ -415,4 +415,66 @@ class GaleriCrudTest extends TestCase
             'message' => 'Terjadi kesalahan: Delete failed',
         ]);
     }
+
+    public function test_destroy_deletes_images_and_thumbnails(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->admin, 'admin');
+
+        Storage::disk('public')->put('galeri/legacy.webp', 'legacy');
+        Storage::disk('public')->put('thumbnails/galeri/legacy.webp', 'legacy-thumb');
+        Storage::disk('public')->put('galeri/item.webp', 'item');
+        Storage::disk('public')->put('thumbnails/galeri/item.webp', 'item-thumb');
+
+        $galeri = Galeri::factory()->create(['gambar' => 'galeri/legacy.webp']);
+        $galeri->images()->create(['image_path' => 'galeri/item.webp', 'urutan' => 1]);
+
+        $response = $this->delete(route('admin.galeri.destroy', $galeri));
+
+        $response->assertRedirect(route('admin.galeri.index'));
+        Storage::disk('public')->assertMissing('galeri/legacy.webp');
+        Storage::disk('public')->assertMissing('thumbnails/galeri/legacy.webp');
+        Storage::disk('public')->assertMissing('galeri/item.webp');
+        Storage::disk('public')->assertMissing('thumbnails/galeri/item.webp');
+    }
+
+    public function test_bulk_delete_deletes_images_and_thumbnails(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->admin, 'admin');
+
+        Storage::disk('public')->put('galeri/legacy1.webp', 'legacy1');
+        Storage::disk('public')->put('thumbnails/galeri/legacy1.webp', 'legacy1-thumb');
+        Storage::disk('public')->put('galeri/item1.webp', 'item1');
+        Storage::disk('public')->put('thumbnails/galeri/item1.webp', 'item1-thumb');
+
+        $galeri = Galeri::factory()->create(['gambar' => 'galeri/legacy1.webp']);
+        $galeri->images()->create(['image_path' => 'galeri/item1.webp', 'urutan' => 1]);
+
+        $response = $this->postJson(route('admin.galeri.bulk-delete'), ['ids' => [$galeri->id]]);
+
+        $response->assertOk()->assertJson(['success' => true]);
+        Storage::disk('public')->assertMissing('galeri/legacy1.webp');
+        Storage::disk('public')->assertMissing('thumbnails/galeri/legacy1.webp');
+        Storage::disk('public')->assertMissing('galeri/item1.webp');
+        Storage::disk('public')->assertMissing('thumbnails/galeri/item1.webp');
+    }
+
+    public function test_delete_foto_deletes_image_and_thumbnail(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->admin, 'admin');
+
+        Storage::disk('public')->put('galeri/single.webp', 'single');
+        Storage::disk('public')->put('thumbnails/galeri/single.webp', 'single-thumb');
+
+        $galeri = Galeri::factory()->create();
+        $foto = $galeri->images()->create(['image_path' => 'galeri/single.webp', 'urutan' => 1]);
+
+        $response = $this->deleteJson(route('admin.galeri.foto.delete', $foto->id));
+
+        $response->assertOk()->assertJson(['success' => true]);
+        Storage::disk('public')->assertMissing('galeri/single.webp');
+        Storage::disk('public')->assertMissing('thumbnails/galeri/single.webp');
+    }
 }

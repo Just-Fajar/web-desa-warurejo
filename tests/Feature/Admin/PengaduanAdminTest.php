@@ -255,4 +255,27 @@ class PengaduanAdminTest extends TestCase
 
         $response->assertJson(['success' => false]);
     }
+
+    public function test_bulk_delete_removes_pengaduan_and_balasan_lampiran(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('pengaduan/laporan.jpg', 'laporan');
+        Storage::disk('public')->put('pengaduan/balasan/bukti.jpg', 'bukti');
+
+        $pengaduan = Pengaduan::factory()->create(['lampiran' => 'pengaduan/laporan.jpg']);
+        PengaduanBalasan::factory()->create([
+            'pengaduan_id' => $pengaduan->id,
+            'lampiran' => 'pengaduan/balasan/bukti.jpg',
+        ]);
+
+        $response = $this->actingAs($this->admin, 'admin')
+            ->postJson(route('admin.pengaduan.bulk-delete'), [
+                'ids' => [$pengaduan->id],
+            ]);
+
+        $response->assertOk()->assertJson(['success' => true]);
+        $this->assertDatabaseMissing('pengaduan', ['id' => $pengaduan->id]);
+        Storage::disk('public')->assertMissing('pengaduan/laporan.jpg');
+        Storage::disk('public')->assertMissing('pengaduan/balasan/bukti.jpg');
+    }
 }

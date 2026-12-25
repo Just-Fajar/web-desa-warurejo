@@ -207,12 +207,12 @@ class GaleriController extends Controller
         try {
             // Delete multiple images associated with this gallery
             foreach ($galeri->images as $image) {
-                $this->imageUploadService->delete($image->image_path);
+                $this->deleteImageWithThumbnail($image->image_path);
             }
 
             // Delete old single image if exists
             if ($galeri->gambar) {
-                $this->imageUploadService->delete($galeri->gambar);
+                $this->deleteImageWithThumbnail($galeri->gambar);
             }
 
             $galeri->delete();
@@ -254,10 +254,10 @@ class GaleriController extends Controller
             // Delete image files
             foreach ($galeriList as $galeri) {
                 foreach ($galeri->images as $image) {
-                    $this->imageUploadService->delete($image->image_path);
+                    $this->deleteImageWithThumbnail($image->image_path);
                 }
                 if ($galeri->gambar) {
-                    $this->imageUploadService->delete($galeri->gambar);
+                    $this->deleteImageWithThumbnail($galeri->gambar);
                 }
             }
 
@@ -288,7 +288,7 @@ class GaleriController extends Controller
     {
         try {
             $foto = GaleriImage::findOrFail($id);
-            $this->imageUploadService->delete($foto->image_path);
+            $this->deleteImageWithThumbnail($foto->image_path);
             $foto->delete();
 
             // Clear cache
@@ -305,5 +305,14 @@ class GaleriController extends Controller
                 'message' => 'Gagal menghapus foto: '.$e->getMessage(),
             ], 500);
         }
+    }
+
+    /**
+     * Hapus gambar galeri beserta thumbnail otomatis dari ImageUploadService.
+     */
+    private function deleteImageWithThumbnail(string $imagePath): void
+    {
+        $this->imageUploadService->delete($imagePath);
+        $this->imageUploadService->delete('thumbnails/galeri/'.basename($imagePath));
     }
 }
