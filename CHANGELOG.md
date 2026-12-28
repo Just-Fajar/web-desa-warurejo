@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.0.3](https://github.com/Just-Fajar/web-desa-warurejo/compare/v1.0.2...v1.0.3) (2026-12-28)
+
+
+### Chores
+
+* **deps:** bump actions/download-artifact from 4 to 8 ([cf3a387](https://github.com/Just-Fajar/web-desa-warurejo/commit/cf3a387ada76c27f8210283bb6998b49f6bd0157))
+* **deps:** bump actions/download-artifact from 4 to 8 ([902573f](https://github.com/Just-Fajar/web-desa-warurejo/commit/902573f4c9bc8d1f654c80cc33a5cb49db3bb167))
+* **deps:** bump actions/setup-node from 4 to 7 ([2870fad](https://github.com/Just-Fajar/web-desa-warurejo/commit/2870fadf6a199956cdbe11d29d9a35ec92fc9f57))
+* **deps:** bump actions/setup-node from 4 to 7 ([3a4a7ad](https://github.com/Just-Fajar/web-desa-warurejo/commit/3a4a7ad2742319e13a2bae9278fcc91099f64a4b))
+* **deps:** bump googleapis/release-please-action from 4 to 5 ([b451d43](https://github.com/Just-Fajar/web-desa-warurejo/commit/b451d43fb9e534990e40d9becbedcd765dccf6f2))
+* **deps:** bump googleapis/release-please-action from 4 to 5 ([1e7751b](https://github.com/Just-Fajar/web-desa-warurejo/commit/1e7751b66fb0415d70eea9b51260cafa66684317))
+* **deps:** bump laravel/framework ([40b57ce](https://github.com/Just-Fajar/web-desa-warurejo/commit/40b57ce67993e29adb17e0003bff7b9224f2e558))
+* **deps:** bump laravel/framework from 12.77.0 to 12.78.0 in the composer-minor-and-patch group ([d923547](https://github.com/Just-Fajar/web-desa-warurejo/commit/d923547c3ab65e4fb426b2d2d5bb7daa2a070bf2))
+
 ## [1.0.2](https://github.com/Just-Fajar/web-desa-warurejo/compare/v1.0.1...v1.0.2) (2026-12-25)
 
 
