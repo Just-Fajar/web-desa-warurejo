@@ -127,10 +127,7 @@ class BeritaService
         $berita = $this->beritaRepository->create($data);
 
         // Clear cache when new berita is created
-        Cache::forget('home.latest_berita');
-        Cache::forget('berita.published');
-        Cache::forget('home.seo_data');
-        Cache::forget('profil_desa');
+        $this->clearCache();
 
         return $berita;
     }
@@ -199,11 +196,7 @@ class BeritaService
         $updatedBerita = $this->beritaRepository->update($id, $data);
 
         // Clear cache when berita is updated
-        Cache::forget('home.latest_berita');
-        Cache::forget('berita.published');
-        Cache::forget('berita.'.$id);
-        Cache::forget('home.seo_data');
-        Cache::forget('profil_desa');
+        $this->clearCache($id);
 
         return $updatedBerita;
     }
@@ -230,11 +223,7 @@ class BeritaService
         $deleted = $this->beritaRepository->delete($id);
 
         // Clear cache when berita is deleted
-        Cache::forget('home.latest_berita');
-        Cache::forget('berita.published');
-        Cache::forget('berita.'.$id);
-        Cache::forget('home.seo_data');
-        Cache::forget('profil_desa');
+        $this->clearCache($id);
 
         return $deleted;
     }
@@ -315,5 +304,20 @@ class BeritaService
     {
         $this->imageUploadService->delete($imagePath);
         $this->imageUploadService->delete('thumbnails/berita/'.basename($imagePath));
+    }
+
+    /**
+     * Hapus kunci cache terkait berita setelah mutasi berhasil.
+     */
+    private function clearCache(int|string|null $id = null): void
+    {
+        Cache::forget('home.latest_berita');
+        Cache::forget('home.total_berita');
+        Cache::forget('berita.published');
+        if ($id !== null) {
+            Cache::forget('berita.'.$id);
+        }
+        Cache::forget('home.seo_data');
+        Cache::forget('profil_desa');
     }
 }

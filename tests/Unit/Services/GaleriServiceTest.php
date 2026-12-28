@@ -93,6 +93,7 @@ class GaleriServiceTest extends TestCase
             });
 
         Cache::shouldReceive('forget')->once()->with('home.galeri');
+        Cache::shouldReceive('forget')->once()->with('home.total_galeri');
 
         $result = $this->service->createGaleri(['judul' => 'Test']);
         $this->assertInstanceOf(Galeri::class, $result);
@@ -109,6 +110,7 @@ class GaleriServiceTest extends TestCase
         $this->repository->shouldReceive('find')->once()->with(1)->andReturn($galeri);
         $this->repository->shouldReceive('delete')->once()->with(1)->andReturn(true);
         Cache::shouldReceive('forget')->once()->with('home.galeri');
+        Cache::shouldReceive('forget')->once()->with('home.total_galeri');
 
         $result = $this->service->deleteGaleri(1);
         $this->assertTrue($result);
@@ -122,6 +124,7 @@ class GaleriServiceTest extends TestCase
         $this->repository->shouldReceive('find')->once()->with(1)->andReturn($galeri);
         $this->repository->shouldReceive('delete')->once()->with(1)->andReturn(true);
         Cache::shouldReceive('forget')->once()->with('home.galeri');
+        Cache::shouldReceive('forget')->once()->with('home.total_galeri');
 
         $result = $this->service->deleteGaleri(1);
         $this->assertTrue($result);
@@ -142,6 +145,7 @@ class GaleriServiceTest extends TestCase
         }))->andReturn(true);
 
         Cache::shouldReceive('forget')->once()->with('home.galeri');
+        Cache::shouldReceive('forget')->once()->with('home.total_galeri');
 
         $result = $this->service->updateGaleri(1, ['judul' => 'New Title', 'gambar' => 'galeri/old.jpg']);
         $this->assertTrue($result);
@@ -164,6 +168,7 @@ class GaleriServiceTest extends TestCase
         }))->andReturn(true);
 
         Cache::shouldReceive('forget')->once()->with('home.galeri');
+        Cache::shouldReceive('forget')->once()->with('home.total_galeri');
 
         $newImage = UploadedFile::fake()->image('new.jpg', 100, 100);
 
@@ -200,5 +205,24 @@ class GaleriServiceTest extends TestCase
 
         $result = $this->service->getRecentGaleri();
         $this->assertEquals($expected, $result);
+    }
+
+    public function test_failed_update_does_not_clear_galeri_cache(): void
+    {
+        Cache::put('home.galeri', collect(), 10800);
+        Cache::put('home.total_galeri', 5, 10800);
+
+        $galeri = new Galeri(['gambar' => null, 'judul' => 'Old Title']);
+        $this->repository->shouldReceive('find')->once()->with(1)->andReturn($galeri);
+        $this->repository->shouldReceive('update')->once()->andThrow(new \RuntimeException('DB Error'));
+
+        $this->expectException(\RuntimeException::class);
+
+        try {
+            $this->service->updateGaleri(1, ['judul' => 'New Title']);
+        } finally {
+            $this->assertTrue(Cache::has('home.galeri'));
+            $this->assertTrue(Cache::has('home.total_galeri'));
+        }
     }
 }

@@ -224,4 +224,95 @@ class StrukturOrganisasiServiceTest extends TestCase
         $result = $this->service->updateUrutan(1, 5);
         $this->assertTrue($result);
     }
+
+    public function test_create_clears_struktur_organisasi_and_home_sotk_list_cache(): void
+    {
+        Cache::put('struktur_organisasi', collect(), 86400);
+        Cache::put('home.sotk_list', collect(), 86400);
+
+        $this->repository->shouldReceive('create')->once()
+            ->andReturn(new StrukturOrganisasi(['nama' => 'Test']));
+
+        $this->service->createStrukturOrganisasi(['nama' => 'Test']);
+
+        $this->assertFalse(Cache::has('struktur_organisasi'));
+        $this->assertFalse(Cache::has('home.sotk_list'));
+    }
+
+    public function test_update_clears_struktur_organisasi_and_home_sotk_list_cache(): void
+    {
+        Cache::put('struktur_organisasi', collect(), 86400);
+        Cache::put('home.sotk_list', collect(), 86400);
+
+        $item = new StrukturOrganisasi(['nama' => 'Old', 'foto' => null]);
+        $this->repository->shouldReceive('find')->once()->with(1)->andReturn($item);
+        $this->repository->shouldReceive('update')->once()->andReturn(true);
+
+        $this->service->updateStrukturOrganisasi(1, ['nama' => 'New']);
+
+        $this->assertFalse(Cache::has('struktur_organisasi'));
+        $this->assertFalse(Cache::has('home.sotk_list'));
+    }
+
+    public function test_delete_clears_struktur_organisasi_and_home_sotk_list_cache(): void
+    {
+        Cache::put('struktur_organisasi', collect(), 86400);
+        Cache::put('home.sotk_list', collect(), 86400);
+
+        $item = new StrukturOrganisasi(['foto' => null]);
+        $this->repository->shouldReceive('find')->once()->with(1)->andReturn($item);
+        $this->repository->shouldReceive('delete')->once()->with(1)->andReturn(true);
+
+        $this->service->deleteStrukturOrganisasi(1);
+
+        $this->assertFalse(Cache::has('struktur_organisasi'));
+        $this->assertFalse(Cache::has('home.sotk_list'));
+    }
+
+    public function test_bulk_delete_clears_struktur_organisasi_and_home_sotk_list_cache(): void
+    {
+        Cache::put('struktur_organisasi', collect(), 86400);
+        Cache::put('home.sotk_list', collect(), 86400);
+
+        $this->repository->shouldReceive('find')->with(1)->andReturn(new StrukturOrganisasi(['foto' => null]));
+        $this->repository->shouldReceive('find')->with(2)->andReturn(new StrukturOrganisasi(['foto' => null]));
+        $this->repository->shouldReceive('delete')->with(1)->andReturn(true);
+        $this->repository->shouldReceive('delete')->with(2)->andReturn(true);
+
+        $this->service->bulkDelete([1, 2]);
+
+        $this->assertFalse(Cache::has('struktur_organisasi'));
+        $this->assertFalse(Cache::has('home.sotk_list'));
+    }
+
+    public function test_update_urutan_clears_struktur_organisasi_and_home_sotk_list_cache(): void
+    {
+        Cache::put('struktur_organisasi', collect(), 86400);
+        Cache::put('home.sotk_list', collect(), 86400);
+
+        $this->repository->shouldReceive('updateUrutan')->once()->with(1, 3)->andReturn(true);
+
+        $this->service->updateUrutan(1, 3);
+
+        $this->assertFalse(Cache::has('struktur_organisasi'));
+        $this->assertFalse(Cache::has('home.sotk_list'));
+    }
+
+    public function test_create_exception_preserves_cache(): void
+    {
+        Cache::put('struktur_organisasi', collect(), 86400);
+        Cache::put('home.sotk_list', collect(), 86400);
+
+        $this->repository->shouldReceive('create')->once()->andThrow(new \Exception('DB Error'));
+        Log::shouldReceive('error')->once();
+
+        $this->expectException(\Exception::class);
+
+        try {
+            $this->service->createStrukturOrganisasi(['nama' => 'Test']);
+        } finally {
+            $this->assertTrue(Cache::has('struktur_organisasi'));
+            $this->assertTrue(Cache::has('home.sotk_list'));
+        }
+    }
 }

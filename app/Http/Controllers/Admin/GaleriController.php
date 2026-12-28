@@ -109,8 +109,7 @@ class GaleriController extends Controller
             DB::commit();
 
             // Clear cache
-            Cache::forget('home.galeri');
-            Cache::forget('profil_desa');
+            $this->clearCache();
 
             return redirect()
                 ->route('admin.galeri.index')
@@ -183,8 +182,7 @@ class GaleriController extends Controller
             }
 
             // Clear cache
-            Cache::forget('home.galeri');
-            Cache::forget('profil_desa');
+            $this->clearCache();
 
             return redirect()
                 ->route('admin.galeri.index')
@@ -218,8 +216,7 @@ class GaleriController extends Controller
             $galeri->delete();
 
             // Clear cache
-            Cache::forget('home.galeri');
-            Cache::forget('profil_desa');
+            $this->clearCache();
 
             return redirect()
                 ->route('admin.galeri.index')
@@ -265,8 +262,7 @@ class GaleriController extends Controller
             Galeri::whereIn('id', $ids)->delete();
 
             // Clear cache
-            Cache::forget('home.galeri');
-            Cache::forget('profil_desa');
+            $this->clearCache();
 
             return response()->json([
                 'success' => true,
@@ -292,8 +288,7 @@ class GaleriController extends Controller
             $foto->delete();
 
             // Clear cache
-            Cache::forget('home.galeri');
-            Cache::forget('profil_desa');
+            $this->clearCache();
 
             return response()->json([
                 'success' => true,
@@ -314,5 +309,15 @@ class GaleriController extends Controller
     {
         $this->imageUploadService->delete($imagePath);
         $this->imageUploadService->delete('thumbnails/galeri/'.basename($imagePath));
+    }
+
+    /**
+     * Hapus kunci cache terkait galeri setelah mutasi berhasil.
+     */
+    private function clearCache(): void
+    {
+        Cache::forget('home.galeri');
+        Cache::forget('home.total_galeri');
+        Cache::forget('profil_desa');
     }
 }

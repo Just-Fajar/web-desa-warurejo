@@ -7,6 +7,7 @@ use App\Models\Berita;
 use App\Services\BeritaService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -313,5 +314,55 @@ class BeritaServiceTest extends TestCase
 
         Storage::disk('public')->assertMissing('berita/test-image.webp');
         Storage::disk('public')->assertMissing('thumbnails/berita/test-image.webp');
+    }
+
+    public function test_create_berita_clears_home_total_berita_cache(): void
+    {
+        Cache::put('home.total_berita', 10, 3600);
+        Cache::put('home.latest_berita', collect(), 3600);
+
+        $this->beritaService->createBerita([
+            'admin_id' => $this->admin->id,
+            'judul' => 'Berita Cache Create',
+            'konten' => '<p>Konten</p>',
+            'status' => Berita::STATUS_PUBLISHED,
+        ]);
+
+        $this->assertFalse(Cache::has('home.total_berita'));
+        $this->assertFalse(Cache::has('home.latest_berita'));
+    }
+
+    public function test_update_berita_clears_home_total_berita_cache(): void
+    {
+        $berita = Berita::factory()->create([
+            'admin_id' => $this->admin->id,
+        ]);
+
+        Cache::put('home.total_berita', 10, 3600);
+        Cache::put('berita.'.$berita->id, $berita, 3600);
+
+        $this->beritaService->updateBerita($berita->id, [
+            'judul' => 'Berita Cache Update',
+            'konten' => $berita->konten,
+            'status' => $berita->status,
+        ]);
+
+        $this->assertFalse(Cache::has('home.total_berita'));
+        $this->assertFalse(Cache::has('berita.'.$berita->id));
+    }
+
+    public function test_delete_berita_clears_home_total_berita_cache(): void
+    {
+        $berita = Berita::factory()->create([
+            'admin_id' => $this->admin->id,
+        ]);
+
+        Cache::put('home.total_berita', 10, 3600);
+        Cache::put('berita.'.$berita->id, $berita, 3600);
+
+        $this->beritaService->deleteBerita($berita->id);
+
+        $this->assertFalse(Cache::has('home.total_berita'));
+        $this->assertFalse(Cache::has('berita.'.$berita->id));
     }
 }
