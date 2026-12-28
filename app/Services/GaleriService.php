@@ -101,7 +101,7 @@ class GaleriService
         $galeri = $this->galeriRepository->create($data);
 
         // Clear cache when new galeri is created
-        Cache::forget('home.galeri');
+        $this->clearCache();
 
         return $galeri;
     }
@@ -131,7 +131,7 @@ class GaleriService
         $updated = $this->galeriRepository->update($id, $data);
 
         // Clear cache when galeri is updated
-        Cache::forget('home.galeri');
+        $this->clearCache();
 
         return $updated;
     }
@@ -152,7 +152,7 @@ class GaleriService
         $deleted = $this->galeriRepository->delete($id);
 
         // Clear cache when galeri is deleted
-        Cache::forget('home.galeri');
+        $this->clearCache();
 
         return $deleted;
     }
@@ -184,5 +184,14 @@ class GaleriService
         $path = $image->storeAs('galeri', $filename, 'public');
 
         return $path;
+    }
+
+    /**
+     * Hapus kunci cache terkait galeri setelah mutasi berhasil.
+     */
+    private function clearCache(): void
+    {
+        Cache::forget('home.galeri');
+        Cache::forget('home.total_galeri');
     }
 }

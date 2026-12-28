@@ -7,6 +7,7 @@ use App\Models\Galeri;
 use App\Services\ImageUploadService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -476,5 +477,116 @@ class GaleriCrudTest extends TestCase
         $response->assertOk()->assertJson(['success' => true]);
         Storage::disk('public')->assertMissing('galeri/single.webp');
         Storage::disk('public')->assertMissing('thumbnails/galeri/single.webp');
+    }
+
+    public function test_store_galeri_clears_home_total_galeri_cache(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->admin, 'admin');
+        Cache::put('home.galeri', collect(), 10800);
+        Cache::put('home.total_galeri', 5, 10800);
+
+        $response = $this->post(route('admin.galeri.store'), [
+            'judul' => 'Galeri Cache Store',
+            'deskripsi' => 'Deskripsi',
+            'kategori' => Galeri::KATEGORI_KEGIATAN,
+            'images' => [UploadedFile::fake()->image('galeri.jpg')],
+            'status' => Galeri::STATUS_PUBLISHED,
+            'tanggal' => now()->format('Y-m-d'),
+        ]);
+
+        $response->assertRedirect(route('admin.galeri.index'));
+        $this->assertFalse(Cache::has('home.galeri'));
+        $this->assertFalse(Cache::has('home.total_galeri'));
+    }
+
+    public function test_update_galeri_clears_home_total_galeri_cache(): void
+    {
+        $this->actingAs($this->admin, 'admin');
+        $galeri = Galeri::factory()->create();
+        Cache::put('home.galeri', collect(), 10800);
+        Cache::put('home.total_galeri', 5, 10800);
+
+        $response = $this->put(route('admin.galeri.update', $galeri), [
+            'judul' => 'Galeri Cache Update',
+            'deskripsi' => 'Deskripsi',
+            'kategori' => $galeri->kategori,
+            'status' => Galeri::STATUS_PUBLISHED,
+            'tanggal' => $galeri->tanggal->format('Y-m-d'),
+        ]);
+
+        $response->assertRedirect(route('admin.galeri.index'));
+        $this->assertFalse(Cache::has('home.galeri'));
+        $this->assertFalse(Cache::has('home.total_galeri'));
+    }
+
+    public function test_destroy_galeri_clears_home_total_galeri_cache(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->admin, 'admin');
+        $galeri = Galeri::factory()->create();
+        Cache::put('home.galeri', collect(), 10800);
+        Cache::put('home.total_galeri', 5, 10800);
+
+        $response = $this->delete(route('admin.galeri.destroy', $galeri));
+
+        $response->assertRedirect(route('admin.galeri.index'));
+        $this->assertFalse(Cache::has('home.galeri'));
+        $this->assertFalse(Cache::has('home.total_galeri'));
+    }
+
+    public function test_bulk_delete_galeri_clears_home_total_galeri_cache(): void
+    {
+        $this->actingAs($this->admin, 'admin');
+        $galeri = Galeri::factory()->create();
+        Cache::put('home.galeri', collect(), 10800);
+        Cache::put('home.total_galeri', 5, 10800);
+
+        $response = $this->postJson(route('admin.galeri.bulk-delete'), [
+            'ids' => [$galeri->id],
+        ]);
+
+        $response->assertOk()->assertJson(['success' => true]);
+        $this->assertFalse(Cache::has('home.galeri'));
+        $this->assertFalse(Cache::has('home.total_galeri'));
+    }
+
+    public function test_delete_foto_clears_home_total_galeri_cache(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->admin, 'admin');
+        $galeri = Galeri::factory()->create();
+        $foto = $galeri->images()->create(['image_path' => 'galeri/cache.webp', 'urutan' => 1]);
+        Cache::put('home.galeri', collect(), 10800);
+        Cache::put('home.total_galeri', 5, 10800);
+
+        $response = $this->deleteJson(route('admin.galeri.foto.delete', $foto->id));
+
+        $response->assertOk()->assertJson(['success' => true]);
+        $this->assertFalse(Cache::has('home.galeri'));
+        $this->assertFalse(Cache::has('home.total_galeri'));
+    }
+
+    public function test_store_exception_preserves_galeri_cache(): void
+    {
+        $this->actingAs($this->admin, 'admin');
+        Cache::put('home.galeri', collect(), 10800);
+        Cache::put('home.total_galeri', 5, 10800);
+
+        $this->mock(ImageUploadService::class, function ($mock) {
+            $mock->shouldReceive('upload')->andThrow(new \Exception('Upload failed'));
+        });
+
+        $this->post(route('admin.galeri.store'), [
+            'judul' => 'Galeri Cache Exception',
+            'deskripsi' => 'Deskripsi',
+            'kategori' => Galeri::KATEGORI_KEGIATAN,
+            'images' => [UploadedFile::fake()->image('galeri.jpg')],
+            'status' => Galeri::STATUS_PUBLISHED,
+            'tanggal' => now()->format('Y-m-d'),
+        ]);
+
+        $this->assertTrue(Cache::has('home.galeri'));
+        $this->assertTrue(Cache::has('home.total_galeri'));
     }
 }

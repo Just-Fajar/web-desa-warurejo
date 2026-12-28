@@ -75,7 +75,10 @@ class StrukturOrganisasiService
                 );
             }
 
-            return $this->repository->create($data);
+            $created = $this->repository->create($data);
+            $this->clearCache();
+
+            return $created;
         } catch (\Exception $e) {
             Log::error('Error creating struktur organisasi: '.$e->getMessage());
             throw $e;
@@ -111,7 +114,10 @@ class StrukturOrganisasiService
                 unset($data['foto']);
             }
 
-            return $this->repository->update($id, $data);
+            $updated = $this->repository->update($id, $data);
+            $this->clearCache();
+
+            return $updated;
         } catch (\Exception $e) {
             Log::error('Error updating struktur organisasi: '.$e->getMessage());
             throw $e;
@@ -132,7 +138,10 @@ class StrukturOrganisasiService
                 Storage::disk('public')->delete($strukturOrganisasi->foto);
             }
 
-            return $this->repository->delete($id);
+            $deleted = $this->repository->delete($id);
+            $this->clearCache();
+
+            return $deleted;
         } catch (\Exception $e) {
             Log::error('Error deleting struktur organisasi: '.$e->getMessage());
             throw $e;
@@ -163,6 +172,18 @@ class StrukturOrganisasiService
      */
     public function updateUrutan($id, $urutan)
     {
-        return $this->repository->updateUrutan($id, $urutan);
+        $updated = $this->repository->updateUrutan($id, $urutan);
+        $this->clearCache();
+
+        return $updated;
+    }
+
+    /**
+     * Hapus kunci cache struktur organisasi dan SOTK beranda setelah mutasi berhasil.
+     */
+    private function clearCache(): void
+    {
+        Cache::forget('struktur_organisasi');
+        Cache::forget('home.sotk_list');
     }
 }

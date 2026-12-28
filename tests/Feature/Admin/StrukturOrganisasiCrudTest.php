@@ -6,6 +6,7 @@ use App\Models\Admin;
 use App\Models\StrukturOrganisasi;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -245,5 +246,74 @@ class StrukturOrganisasiCrudTest extends TestCase
 
         $response->assertStatus(400);
         $response->assertJson(['success' => false]);
+    }
+
+    public function test_store_clears_struktur_organisasi_and_home_sotk_list_cache(): void
+    {
+        Cache::put('struktur_organisasi', collect(), 86400);
+        Cache::put('home.sotk_list', collect(), 86400);
+
+        $response = $this->actingAs($this->admin, 'admin')
+            ->post(route('admin.struktur-organisasi.store'), [
+                'nama' => 'Budi Hartono',
+                'jabatan' => 'Kepala Desa',
+                'level' => StrukturOrganisasi::LEVEL_KEPALA,
+                'is_active' => true,
+                'urutan' => 1,
+            ]);
+
+        $response->assertRedirect(route('admin.struktur-organisasi.index'));
+        $this->assertFalse(Cache::has('struktur_organisasi'));
+        $this->assertFalse(Cache::has('home.sotk_list'));
+    }
+
+    public function test_update_clears_struktur_organisasi_and_home_sotk_list_cache(): void
+    {
+        $item = StrukturOrganisasi::factory()->create();
+        Cache::put('struktur_organisasi', collect(), 86400);
+        Cache::put('home.sotk_list', collect(), 86400);
+
+        $response = $this->actingAs($this->admin, 'admin')
+            ->put(route('admin.struktur-organisasi.update', $item->id), [
+                'nama' => 'Nama Updated',
+                'jabatan' => 'Jabatan Updated',
+                'level' => StrukturOrganisasi::LEVEL_SEKRETARIS,
+                'is_active' => true,
+            ]);
+
+        $response->assertRedirect(route('admin.struktur-organisasi.index'));
+        $this->assertFalse(Cache::has('struktur_organisasi'));
+        $this->assertFalse(Cache::has('home.sotk_list'));
+    }
+
+    public function test_destroy_clears_struktur_organisasi_and_home_sotk_list_cache(): void
+    {
+        $item = StrukturOrganisasi::factory()->create();
+        Cache::put('struktur_organisasi', collect(), 86400);
+        Cache::put('home.sotk_list', collect(), 86400);
+
+        $response = $this->actingAs($this->admin, 'admin')
+            ->delete(route('admin.struktur-organisasi.destroy', $item->id));
+
+        $response->assertRedirect(route('admin.struktur-organisasi.index'));
+        $this->assertFalse(Cache::has('struktur_organisasi'));
+        $this->assertFalse(Cache::has('home.sotk_list'));
+    }
+
+    public function test_bulk_delete_clears_struktur_organisasi_and_home_sotk_list_cache(): void
+    {
+        $item1 = StrukturOrganisasi::factory()->create();
+        $item2 = StrukturOrganisasi::factory()->create();
+        Cache::put('struktur_organisasi', collect(), 86400);
+        Cache::put('home.sotk_list', collect(), 86400);
+
+        $response = $this->actingAs($this->admin, 'admin')
+            ->postJson(route('admin.struktur-organisasi.bulk-delete'), [
+                'ids' => [$item1->id, $item2->id],
+            ]);
+
+        $response->assertOk()->assertJson(['success' => true]);
+        $this->assertFalse(Cache::has('struktur_organisasi'));
+        $this->assertFalse(Cache::has('home.sotk_list'));
     }
 }

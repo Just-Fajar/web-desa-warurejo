@@ -7,7 +7,6 @@ use App\Http\Requests\StrukturOrganisasiRequest;
 use App\Models\StrukturOrganisasi;
 use App\Services\StrukturOrganisasiService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 
 class StrukturOrganisasiController extends Controller
 {
@@ -74,9 +73,6 @@ class StrukturOrganisasiController extends Controller
 
             $this->strukturOrganisasiService->createStrukturOrganisasi($data);
 
-            // Clear cache
-            Cache::forget('struktur_organisasi');
-
             return redirect()
                 ->route('admin.struktur-organisasi.index')
                 ->with('success', 'Anggota struktur organisasi berhasil ditambahkan.');
@@ -138,9 +134,6 @@ class StrukturOrganisasiController extends Controller
 
             $this->strukturOrganisasiService->updateStrukturOrganisasi($id, $data);
 
-            // Clear cache
-            Cache::forget('struktur_organisasi');
-
             return redirect()
                 ->route('admin.struktur-organisasi.index')
                 ->with('success', 'Anggota struktur organisasi berhasil diperbarui.');
@@ -161,9 +154,6 @@ class StrukturOrganisasiController extends Controller
     {
         try {
             $this->strukturOrganisasiService->deleteStrukturOrganisasi($id);
-
-            // Clear cache
-            Cache::forget('struktur_organisasi');
 
             return redirect()
                 ->route('admin.struktur-organisasi.index')
@@ -194,9 +184,6 @@ class StrukturOrganisasiController extends Controller
             }
 
             $this->strukturOrganisasiService->bulkDelete($ids);
-
-            // Clear cache
-            Cache::forget('struktur_organisasi');
 
             return response()->json([
                 'success' => true,
