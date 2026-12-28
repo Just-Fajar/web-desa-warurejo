@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.4](https://github.com/Just-Fajar/web-desa-warurejo/compare/v1.0.3...v1.0.4) (2026-12-28)
+
+
+### Bug Fixes
+
+* **cache:** invalidate stale home cache keys on mutations ([dc3a33a](https://github.com/Just-Fajar/web-desa-warurejo/commit/dc3a33a851e76edf93543bba5a59a6eacc5b3e38))
+* **cache:** invalidate stale home cache keys on mutations ([e74d8e8](https://github.com/Just-Fajar/web-desa-warurejo/commit/e74d8e8e5ea5dde2217ca7444369a5efc485c1fe)), refs [#28](https://github.com/Just-Fajar/web-desa-warurejo/issues/28)
+
 ## [1.0.3](https://github.com/Just-Fajar/web-desa-warurejo/compare/v1.0.2...v1.0.3) (2026-12-28)
 
 
