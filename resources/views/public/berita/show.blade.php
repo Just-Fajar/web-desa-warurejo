@@ -331,8 +331,8 @@
                             title: "{{ $berita->judul }}",
                             text: "Baca berita terbaru dari Desa Warurejo: {{ $berita->judul }}",
                             url: window.location.href
-                        }).catch(err => {
-                            console.log('Share cancelled or failed: ', err);
+                        }).catch(() => {
+                            // Berbagi dibatalkan atau gagal
                         });
                     } else {
                         // Fallback for desktop/browsers without native share

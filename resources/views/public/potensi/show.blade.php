@@ -422,8 +422,8 @@
                             title: "{{ $potensi->nama }}",
                             text: "Lihat potensi desa Warurejo: {{ $potensi->nama }}",
                             url: window.location.href
-                        }).catch(err => {
-                            console.log('Share cancelled or failed: ', err);
+                        }).catch(() => {
+                            // Berbagi dibatalkan atau gagal
                         });
                     } else {
                         // Fallback for desktop/browsers without native share
