@@ -88,4 +88,3 @@ class AdminFrontendAssetsTest extends TestCase
         $this->assertSame(1, substr_count($response->getContent(), self::SWAL_CDN_URL));
     }
 }
-
