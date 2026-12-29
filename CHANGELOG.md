@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.5](https://github.com/Just-Fajar/web-desa-warurejo/compare/v1.0.4...v1.0.5) (2026-12-29)
+
+
+### Bug Fixes
+
+* **frontend:** remove duplicate Alpine CDN, SweetAlert2, and console.log ([7984a1a](https://github.com/Just-Fajar/web-desa-warurejo/commit/7984a1a99b8a964cf1e651c8d5f2f5f23f3a5df9))
+* **frontend:** remove duplicate Alpine CDN, SweetAlert2, and console.log ([5892970](https://github.com/Just-Fajar/web-desa-warurejo/commit/58929705a3946dda93bf70a317db347e2de7ecd6)), refs [#29](https://github.com/Just-Fajar/web-desa-warurejo/issues/29)
+
 ## [1.0.4](https://github.com/Just-Fajar/web-desa-warurejo/compare/v1.0.3...v1.0.4) (2026-12-28)
 
 
