@@ -216,4 +216,79 @@ class HtmlSanitizerServiceTest extends TestCase
         // Dangerous iframe
         $this->assertTrue($this->sanitizer->isDangerous('<iframe></iframe>'));
     }
+
+    public function test_sanitizer_removes_unquoted_event_handlers(): void
+    {
+        $html = '<img src=x onerror=alert(1)>';
+
+        $sanitized = $this->sanitizer->sanitize($html);
+
+        $this->assertStringNotContainsString('onerror', $sanitized);
+        $this->assertStringNotContainsString('alert(1)', $sanitized);
+    }
+
+    public function test_sanitizer_removes_nested_script_tags(): void
+    {
+        $html = '<p>Aman</p><scr<script>ipt>alert(1)</scr</script>ipt>';
+
+        $sanitized = $this->sanitizer->sanitize($html);
+
+        $this->assertStringNotContainsString('<script', strtolower($sanitized));
+        $this->assertStringContainsString('<p>Aman</p>', $sanitized);
+    }
+
+    public function test_sanitizer_removes_entity_encoded_javascript_protocol(): void
+    {
+        $html = '<a href="java&#x73;cript:alert(1)">Klik</a>';
+
+        $sanitized = $this->sanitizer->sanitize($html);
+
+        $this->assertStringNotContainsString('href=', $sanitized);
+        $this->assertStringNotContainsString('javascript:', strtolower($sanitized));
+        $this->assertStringContainsString('Klik', $sanitized);
+    }
+
+    public function test_sanitizer_removes_data_uri(): void
+    {
+        $html = '<a href="data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==">Unduh</a>'
+            .'<img src="data:image/svg+xml,<svg onload=alert(1)>">';
+
+        $sanitized = $this->sanitizer->sanitize($html);
+
+        $this->assertStringNotContainsString('data:', strtolower($sanitized));
+        $this->assertStringNotContainsString('onload', strtolower($sanitized));
+        $this->assertStringContainsString('Unduh', $sanitized);
+    }
+
+    public function test_sanitizer_preserves_rich_text_tags_and_utf8(): void
+    {
+        $html = '<h1>Judul</h1><h3>Subjudul</h3>'
+            .'<blockquote>Kutipan Desa Warurejo — “Aman”</blockquote>'
+            .'<pre><code>echo 1;</code></pre>'
+            .'<table><thead><tr><th colspan="2">Kolom</th></tr></thead>'
+            .'<tbody><tr><td rowspan="1">Isi</td></tr></tbody></table>'
+            .'<s>Coret</s>';
+
+        $sanitized = $this->sanitizer->sanitize($html);
+
+        $this->assertStringContainsString('<h1>Judul</h1>', $sanitized);
+        $this->assertStringContainsString('<h3>Subjudul</h3>', $sanitized);
+        $this->assertStringContainsString('<blockquote>Kutipan Desa Warurejo — “Aman”</blockquote>', $sanitized);
+        $this->assertStringContainsString('<pre><code>echo 1;</code></pre>', $sanitized);
+        $this->assertStringContainsString('<th colspan="2">Kolom</th>', $sanitized);
+        $this->assertStringContainsString('<td rowspan="1">Isi</td>', $sanitized);
+        $this->assertStringContainsString('<s>Coret</s>', $sanitized);
+    }
+
+    public function test_sanitizer_closes_malformed_tags_and_strips_obsolete_strike(): void
+    {
+        $html = '<p><strong>Teks tidak ditutup<strike>usang</strike>';
+
+        $sanitized = $this->sanitizer->sanitize($html);
+
+        $this->assertStringContainsString('</strong>', $sanitized);
+        $this->assertStringContainsString('</p>', $sanitized);
+        $this->assertStringNotContainsString('<strike>', $sanitized);
+        $this->assertStringContainsString('usang', $sanitized);
+    }
 }
