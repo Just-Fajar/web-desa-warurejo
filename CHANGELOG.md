@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.6](https://github.com/Just-Fajar/web-desa-warurejo/compare/v1.0.5...v1.0.6) (2026-12-30)
+
+
+### Bug Fixes
+
+* **security:** migrate HtmlSanitizerService to mews/purifier ([9367d50](https://github.com/Just-Fajar/web-desa-warurejo/commit/9367d5090d30f73fcd538d9d5f09ba532956b991))
+* **security:** migrate HtmlSanitizerService to mews/purifier ([a77da01](https://github.com/Just-Fajar/web-desa-warurejo/commit/a77da018e95017423a25bb5ac8c58665892d98e9)), refs [#41](https://github.com/Just-Fajar/web-desa-warurejo/issues/41)
+
 ## [1.0.5](https://github.com/Just-Fajar/web-desa-warurejo/compare/v1.0.4...v1.0.5) (2026-12-29)
 
 
