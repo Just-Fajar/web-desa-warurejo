@@ -31,6 +31,22 @@ return [
             'AutoFormat.AutoParagraph' => true,
             'AutoFormat.RemoveEmpty' => true,
         ],
+        'rich_text' => [
+            'HTML.Doctype' => 'HTML 4.01 Transitional',
+            'HTML.Allowed' => 'p,br,strong,em,u,s,h1,h2,h3,h4,h5,h6,ul,ol,li,a[href|title|target|rel],img[src|alt|title|width|height|loading],blockquote,code,pre,table,thead,tbody,tr,th[colspan|rowspan],td[colspan|rowspan],div,span',
+            'URI.AllowedSchemes' => [
+                'http' => true,
+                'https' => true,
+                'mailto' => true,
+            ],
+            'Attr.AllowedRel' => ['nofollow', 'noopener', 'noreferrer', 'ugc', 'sponsored'],
+            'Attr.AllowedFrameTargets' => ['_blank', '_self'],
+            'Attr.DefaultImageAlt' => '',
+            'HTML.TargetBlank' => false,
+            'HTML.Nofollow' => false,
+            'AutoFormat.AutoParagraph' => false,
+            'AutoFormat.RemoveEmpty' => false,
+        ],
         'test' => [
             'Attr.EnableID' => 'true',
         ],
@@ -40,7 +56,7 @@ return [
         ],
         'custom_definition' => [
             'id' => 'html5-definitions',
-            'rev' => 1,
+            'rev' => 2,
             'debug' => false,
             'elements' => [
                 // http://developers.whatwg.org/sections.html
@@ -88,6 +104,7 @@ return [
             ],
             'attributes' => [
                 ['iframe', 'allowfullscreen', 'Bool'],
+                ['img', 'loading', 'Enum#lazy,eager'],
                 ['table', 'height', 'Text'],
                 ['td', 'border', 'Text'],
                 ['th', 'border', 'Text'],
