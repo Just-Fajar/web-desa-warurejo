@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.7](https://github.com/Just-Fajar/web-desa-warurejo/compare/v1.0.6...v1.0.7) (2026-12-31)
+
+
+### Bug Fixes
+
+* **media:** use ImageUploadService WebP for potensi gallery photos ([16ad97b](https://github.com/Just-Fajar/web-desa-warurejo/commit/16ad97b57364873a2388842b5b5b858425a77c54))
+* **media:** use ImageUploadService WebP for potensi gallery photos ([bcac018](https://github.com/Just-Fajar/web-desa-warurejo/commit/bcac0183d7efdcbe993737f61eee36d7ec5c6630)), refs [#42](https://github.com/Just-Fajar/web-desa-warurejo/issues/42)
+
 ## [1.0.6](https://github.com/Just-Fajar/web-desa-warurejo/compare/v1.0.5...v1.0.6) (2026-12-30)
 
 
