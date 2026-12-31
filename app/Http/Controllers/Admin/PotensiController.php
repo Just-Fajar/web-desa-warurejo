@@ -10,8 +10,6 @@ use App\Services\HtmlSanitizerService;
 use App\Services\ImageUploadService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 class PotensiController extends Controller
 {
@@ -112,14 +110,14 @@ class PotensiController extends Controller
             // Handle foto galeri upload
             if (! empty($fotoGaleri)) {
                 foreach ($fotoGaleri as $index => $file) {
-                    $filename = time().'_galeri_'.Str::random(10).'.'.$file->getClientOriginalExtension();
-                    $path = $file->storeAs('potensi/galeri', $filename, 'public');
-
-                    PotensiDesaFoto::create([
-                        'potensi_desa_id' => $potensi->id,
-                        'foto' => $path,
-                        'urutan' => $index + 1,
-                    ]);
+                    $path = $this->imageUploadService->upload($file, 'potensi/galeri');
+                    if ($path) {
+                        PotensiDesaFoto::create([
+                            'potensi_desa_id' => $potensi->id,
+                            'foto' => $path,
+                            'urutan' => $index + 1,
+                        ]);
+                    }
                 }
             }
 
@@ -210,14 +208,14 @@ class PotensiController extends Controller
             if (! empty($fotoGaleri)) {
                 $maxUrutan = $potensi->fotoGaleri()->max('urutan') ?? 0;
                 foreach ($fotoGaleri as $index => $file) {
-                    $filename = time().'_galeri_'.Str::random(10).'.'.$file->getClientOriginalExtension();
-                    $path = $file->storeAs('potensi/galeri', $filename, 'public');
-
-                    PotensiDesaFoto::create([
-                        'potensi_desa_id' => $potensi->id,
-                        'foto' => $path,
-                        'urutan' => $maxUrutan + $index + 1,
-                    ]);
+                    $path = $this->imageUploadService->upload($file, 'potensi/galeri');
+                    if ($path) {
+                        PotensiDesaFoto::create([
+                            'potensi_desa_id' => $potensi->id,
+                            'foto' => $path,
+                            'urutan' => $maxUrutan + $index + 1,
+                        ]);
+                    }
                 }
             }
 
@@ -250,9 +248,9 @@ class PotensiController extends Controller
                 $this->imageUploadService->delete($potensi->gambar);
             }
 
-            // Delete gallery photos from storage
+            // Delete gallery photos and thumbnails from storage
             foreach ($potensi->fotoGaleri as $foto) {
-                Storage::disk('public')->delete($foto->foto);
+                $this->deleteFotoFile($foto->foto);
             }
 
             $potensi->delete();
@@ -280,7 +278,7 @@ class PotensiController extends Controller
     {
         try {
             $foto = PotensiDesaFoto::findOrFail($id);
-            Storage::disk('public')->delete($foto->foto);
+            $this->deleteFotoFile($foto->foto);
             $foto->delete();
             // Clear cache
             Cache::forget('home.potensi');
@@ -325,7 +323,7 @@ class PotensiController extends Controller
                     $this->imageUploadService->delete($potensi->gambar);
                 }
                 foreach ($potensi->fotoGaleri as $foto) {
-                    Storage::disk('public')->delete($foto->foto);
+                    $this->deleteFotoFile($foto->foto);
                 }
             }
 
@@ -347,5 +345,14 @@ class PotensiController extends Controller
                 'message' => 'Terjadi kesalahan: '.$e->getMessage(),
             ], 500);
         }
+    }
+
+    /**
+     * Hapus foto galeri potensi beserta thumbnail otomatis dari ImageUploadService.
+     */
+    private function deleteFotoFile(string $imagePath): void
+    {
+        $this->imageUploadService->delete($imagePath);
+        $this->imageUploadService->delete('thumbnails/potensi/galeri/'.basename($imagePath));
     }
 }

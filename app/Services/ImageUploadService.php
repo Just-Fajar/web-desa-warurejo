@@ -49,7 +49,7 @@ class ImageUploadService
                 if ($folder === 'logo') {
                     $maxWidth = 400;
                     $quality = 85;
-                } elseif (in_array($folder, ['berita', 'galeri', 'galleries'])) {
+                } elseif (in_array($folder, ['berita', 'galeri', 'galleries', 'potensi/galeri'])) {
                     $quality = 80;
                 } elseif (in_array($folder, ['profil', 'profile', 'struktur_organisasi'])) {
                     $quality = 90;
@@ -94,8 +94,8 @@ class ImageUploadService
 
             Log::info("Image uploaded successfully: {$path} (Original: {$originalWidth}x{$originalHeight}, Quality: {$quality})");
 
-            // Auto-generate thumbnail (400px) for list/card views (berita/galeri)
-            if (in_array($folder, ['berita', 'galeri', 'galleries'])) {
+            // Auto-generate thumbnail (400px) for list/card views (berita/galeri/potensi galeri)
+            if (in_array($folder, ['berita', 'galeri', 'galleries', 'potensi/galeri'])) {
                 try {
                     $thumbFolder = 'thumbnails/'.$folder;
                     $thumbPath = $thumbFolder.'/'.$filename;

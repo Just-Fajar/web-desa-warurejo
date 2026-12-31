@@ -551,4 +551,128 @@ class PotensiCrudTest extends TestCase
         $potensi = PotensiDesa::where('slug', 'potensi-tautan')->firstOrFail();
         $this->assertStringContainsString('rel="noopener noreferrer"', $potensi->deskripsi);
     }
+
+    // ==================== FOTO GALERI WEBP & THUMBNAIL ====================
+
+    public function test_store_uploads_foto_galeri_as_webp_with_thumbnail(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->admin, 'admin');
+
+        $response = $this->post(route('admin.potensi.store'), [
+            'nama' => 'Potensi Galeri WebP',
+            'kategori' => 'wisata',
+            'deskripsi' => '<p>Deskripsi</p>',
+            'gambar' => UploadedFile::fake()->image('utama.jpg', 800, 600),
+            'foto_galeri' => [
+                UploadedFile::fake()->image('galeri1.png', 800, 600),
+            ],
+            'nama_pengelola' => 'Pak Wisata',
+            'whatsapp' => '081234567890',
+            'status' => 'published',
+        ]);
+
+        $response->assertRedirect(route('admin.potensi.index'));
+
+        $potensi = PotensiDesa::where('slug', 'potensi-galeri-webp')->firstOrFail();
+        $foto = $potensi->fotoGaleri()->firstOrFail();
+
+        $this->assertStringStartsWith('potensi/galeri/', $foto->foto);
+        $this->assertStringEndsWith('.webp', $foto->foto);
+        Storage::disk('public')->assertExists($foto->foto);
+        Storage::disk('public')->assertExists('thumbnails/potensi/galeri/'.basename($foto->foto));
+    }
+
+    public function test_update_uploads_new_foto_galeri_as_webp_with_thumbnail(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->admin, 'admin');
+        $potensi = PotensiDesa::factory()->create();
+
+        $response = $this->put(route('admin.potensi.update', $potensi), [
+            'nama' => $potensi->nama,
+            'kategori' => $potensi->kategori,
+            'deskripsi' => '<p>Deskripsi update</p>',
+            'foto_galeri' => [
+                UploadedFile::fake()->image('galeri-baru.jpg', 800, 600),
+            ],
+            'nama_pengelola' => $potensi->nama_pengelola ?: 'Pak Admin',
+            'whatsapp' => $potensi->whatsapp ?: '081234567890',
+            'status' => 'published',
+        ]);
+
+        $response->assertRedirect(route('admin.potensi.index'));
+
+        $foto = $potensi->fotoGaleri()->firstOrFail();
+
+        $this->assertStringStartsWith('potensi/galeri/', $foto->foto);
+        $this->assertStringEndsWith('.webp', $foto->foto);
+        Storage::disk('public')->assertExists($foto->foto);
+        Storage::disk('public')->assertExists('thumbnails/potensi/galeri/'.basename($foto->foto));
+    }
+
+    public function test_destroy_deletes_foto_galeri_and_thumbnail(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->admin, 'admin');
+
+        Storage::disk('public')->put('potensi/galeri/item.webp', 'image');
+        Storage::disk('public')->put('thumbnails/potensi/galeri/item.webp', 'thumb');
+
+        $potensi = PotensiDesa::factory()->create();
+        $potensi->fotoGaleri()->create([
+            'foto' => 'potensi/galeri/item.webp',
+            'urutan' => 1,
+        ]);
+
+        $response = $this->delete(route('admin.potensi.destroy', $potensi));
+
+        $response->assertRedirect(route('admin.potensi.index'));
+        Storage::disk('public')->assertMissing('potensi/galeri/item.webp');
+        Storage::disk('public')->assertMissing('thumbnails/potensi/galeri/item.webp');
+    }
+
+    public function test_delete_foto_deletes_foto_galeri_and_thumbnail(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->admin, 'admin');
+
+        Storage::disk('public')->put('potensi/galeri/single.webp', 'image');
+        Storage::disk('public')->put('thumbnails/potensi/galeri/single.webp', 'thumb');
+
+        $potensi = PotensiDesa::factory()->create();
+        $foto = $potensi->fotoGaleri()->create([
+            'foto' => 'potensi/galeri/single.webp',
+            'urutan' => 1,
+        ]);
+
+        $response = $this->deleteJson(route('admin.potensi.foto.delete', $foto->id));
+
+        $response->assertOk()->assertJson(['success' => true]);
+        Storage::disk('public')->assertMissing('potensi/galeri/single.webp');
+        Storage::disk('public')->assertMissing('thumbnails/potensi/galeri/single.webp');
+    }
+
+    public function test_bulk_delete_deletes_foto_galeri_and_thumbnail(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->admin, 'admin');
+
+        Storage::disk('public')->put('potensi/galeri/bulk.webp', 'image');
+        Storage::disk('public')->put('thumbnails/potensi/galeri/bulk.webp', 'thumb');
+
+        $potensi = PotensiDesa::factory()->create();
+        $potensi->fotoGaleri()->create([
+            'foto' => 'potensi/galeri/bulk.webp',
+            'urutan' => 1,
+        ]);
+
+        $response = $this->postJson(route('admin.potensi.bulk-delete'), [
+            'ids' => [$potensi->id],
+        ]);
+
+        $response->assertOk()->assertJson(['success' => true]);
+        Storage::disk('public')->assertMissing('potensi/galeri/bulk.webp');
+        Storage::disk('public')->assertMissing('thumbnails/potensi/galeri/bulk.webp');
+    }
 }
