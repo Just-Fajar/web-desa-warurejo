@@ -242,4 +242,18 @@ class ImageUploadServiceTest extends TestCase
         $this->assertStringContainsString('thumbnails/', $thumbPath);
         Storage::disk('public')->assertExists($thumbPath);
     }
+
+    public function test_upload_image_to_nested_potensi_galeri_creates_webp_and_thumbnail(): void
+    {
+        Storage::fake('public');
+
+        $file = UploadedFile::fake()->image('galeri-potensi.jpg', 800, 600);
+        $path = $this->imageService->upload($file, 'potensi/galeri');
+
+        $this->assertNotNull($path);
+        $this->assertStringStartsWith('potensi/galeri/', $path);
+        $this->assertStringEndsWith('.webp', $path);
+        Storage::disk('public')->assertExists($path);
+        Storage::disk('public')->assertExists('thumbnails/potensi/galeri/'.basename($path));
+    }
 }
