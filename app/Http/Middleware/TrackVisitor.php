@@ -12,6 +12,24 @@ use Symfony\Component\HttpFoundation\Response;
 class TrackVisitor
 {
     /**
+     * Daftar sempit bot/crawler yang tidak dihitung sebagai pengunjung.
+     *
+     * @var array<int, string>
+     */
+    private const BOT_USER_AGENTS = [
+        'googlebot',
+        'bingbot',
+        'yandexbot',
+        'duckduckbot',
+        'baiduspider',
+        'slurp',
+        'crawler',
+        'spider',
+    ];
+
+    private const IPV4_MAPPED_IPV6_PREFIX = "\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff";
+
+    /**
      * Handle incoming request - Track visitor otomatis
      * Middleware ini OTOMATIS track semua visitor tanpa user action:
      * - Generate anonymous device fingerprint (SHA-256 hash)
@@ -30,8 +48,8 @@ class TrackVisitor
      */
     public function handle(Request $request, Closure $next): Response
     {
-        // Skip tracking untuk route admin dan asset files
-        if ($request->is('admin/*') || $request->is('storage/*') || $request->is('build/*')) {
+        // Skip tracking untuk route admin, asset, utilitas sistem, dan bot eksplisit
+        if ($this->shouldSkip($request)) {
             return $next($request);
         }
 
@@ -94,24 +112,73 @@ class TrackVisitor
     }
 
     /**
-     * Anonymize IP address untuk privacy compliance (GDPR)
-     * Replace last octet dengan 0
-     * Contoh: 192.168.1.100 → 192.168.1.0
+     * Tentukan apakah request harus dilewati dari pencatatan pengunjung.
+     */
+    private function shouldSkip(Request $request): bool
+    {
+        if ($request->is('admin/*', 'storage/*', 'build/*', 'up', 'robots.txt', 'sitemap.xml')) {
+            return true;
+        }
+
+        return $this->isBot($request->userAgent());
+    }
+
+    /**
+     * Deteksi bot/crawler umum dari User-Agent tanpa memblokir request normal/kosong.
+     */
+    private function isBot(?string $userAgent): bool
+    {
+        if ($userAgent === null || $userAgent === '') {
+            return false;
+        }
+
+        $normalized = strtolower($userAgent);
+        foreach (self::BOT_USER_AGENTS as $bot) {
+            if (str_contains($normalized, $bot)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Anonymize IP address untuk privacy compliance (GDPR):
+     * - IPv4 dimask /24 (contoh: 203.0.113.45 → 203.0.113.0)
+     * - IPv4-mapped IPv6 dimask oktet terakhir (contoh: ::ffff:192.0.2.1 → ::ffff:192.0.2.0)
+     * - IPv6 dimask /64 (contoh: 2001:db8:85a3:1234:5678:8a2e:370:7334 → 2001:db8:85a3:1234::)
+     * - null atau string tidak valid fallback ke 0.0.0.0
      */
     private function anonymizeIp(?string $ip): string
     {
-        if (! $ip) {
+        if (! $ip || ! filter_var($ip, FILTER_VALIDATE_IP)) {
             return '0.0.0.0';
         }
 
-        $parts = explode('.', $ip);
-        if (count($parts) === 4) {
-            $parts[3] = '0'; // Hide last octet
-
-            return implode('.', $parts);
+        $packed = inet_pton($ip);
+        if ($packed === false) {
+            return '0.0.0.0';
         }
 
-        return $ip;
+        if (strlen($packed) === 4) {
+            $packed[3] = "\0";
+
+            return inet_ntop($packed) ?: '0.0.0.0';
+        }
+
+        if (strlen($packed) === 16) {
+            if (str_starts_with($packed, self::IPV4_MAPPED_IPV6_PREFIX)) {
+                $packed[15] = "\0";
+
+                return inet_ntop($packed) ?: '0.0.0.0';
+            }
+
+            $masked = substr($packed, 0, 8).str_repeat("\0", 8);
+
+            return inet_ntop($masked) ?: '0.0.0.0';
+        }
+
+        return '0.0.0.0';
     }
 
     /**

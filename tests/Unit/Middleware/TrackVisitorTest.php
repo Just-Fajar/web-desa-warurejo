@@ -98,4 +98,82 @@ class TrackVisitorTest extends TestCase
         $this->assertNotNull($visitor->visit_date);
         $this->assertNotNull($visitor->device_fingerprint);
     }
+
+    // ==================== IP ANONYMIZATION ====================
+
+    public function test_ipv4_address_is_anonymized_to_slash_24(): void
+    {
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.45'])
+            ->get('/')
+            ->assertOk();
+
+        $visitor = Visitor::firstOrFail();
+        $this->assertSame('203.0.113.0', $visitor->ip_address);
+    }
+
+    public function test_ipv6_address_is_anonymized_to_slash_64(): void
+    {
+        $this->withServerVariables(['REMOTE_ADDR' => '2001:db8:85a3:1234:5678:8a2e:370:7334'])
+            ->get('/')
+            ->assertOk();
+
+        $visitor = Visitor::firstOrFail();
+        $this->assertSame('2001:db8:85a3:1234::', $visitor->ip_address);
+    }
+
+    public function test_ipv4_mapped_ipv6_address_is_anonymized_safely(): void
+    {
+        $this->withServerVariables(['REMOTE_ADDR' => '::ffff:192.0.2.1'])
+            ->get('/')
+            ->assertOk();
+
+        $visitor = Visitor::firstOrFail();
+        $this->assertSame('::ffff:192.0.2.0', $visitor->ip_address);
+    }
+
+    public function test_invalid_ip_address_falls_back_to_zero(): void
+    {
+        $this->withServerVariables(['REMOTE_ADDR' => 'bukan-ip'])
+            ->get('/')
+            ->assertOk();
+
+        $visitor = Visitor::firstOrFail();
+        $this->assertSame('0.0.0.0', $visitor->ip_address);
+    }
+
+    // ==================== UTILITY PATHS & BOT FILTER ====================
+
+    public function test_utility_routes_are_excluded_from_tracking(): void
+    {
+        $this->get('/up')->assertOk();
+        $this->get('/robots.txt')->assertOk();
+        $this->get('/sitemap.xml')->assertOk();
+
+        $this->assertDatabaseCount('visitors', 0);
+        $this->assertDatabaseCount('daily_visitor_stats', 0);
+    }
+
+    public function test_known_bot_user_agents_are_excluded_from_tracking(): void
+    {
+        $this->withHeaders(['User-Agent' => 'Googlebot/2.1 (+http://www.google.com/bot.html)'])
+            ->get('/')
+            ->assertOk();
+
+        $this->withHeaders(['User-Agent' => 'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)'])
+            ->get('/')
+            ->assertOk();
+
+        $this->assertDatabaseCount('visitors', 0);
+        $this->assertDatabaseCount('daily_visitor_stats', 0);
+    }
+
+    public function test_normal_browser_user_agent_is_still_tracked(): void
+    {
+        $this->withHeaders(['User-Agent' => 'Mozilla/5.0 (Linux; Android 14) Chrome/120.0'])
+            ->get('/')
+            ->assertOk();
+
+        $this->assertDatabaseCount('visitors', 1);
+        $this->assertDatabaseCount('daily_visitor_stats', 1);
+    }
 }
