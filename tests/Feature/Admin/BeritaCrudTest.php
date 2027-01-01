@@ -7,6 +7,7 @@ use App\Models\Berita;
 use App\Services\BeritaService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -272,11 +273,12 @@ class BeritaCrudTest extends TestCase
 
         $response = $this->postJson(route('admin.berita.bulk-delete'), ['ids' => []]);
 
-        $response->assertStatus(400);
+        $response->assertStatus(422);
         $response->assertJson([
             'success' => false,
             'message' => 'Tidak ada berita yang dipilih.',
         ]);
+        $response->assertJsonStructure(['errors']);
     }
 
     /**
@@ -297,10 +299,12 @@ class BeritaCrudTest extends TestCase
             'status' => 'draft',
         ];
 
+        Log::spy();
         $response = $this->post(route('admin.berita.store'), $data);
 
         $response->assertRedirect();
-        $response->assertSessionHas('error', 'Terjadi kesalahan: Database error');
+        $response->assertSessionHas('error', 'Terjadi kesalahan saat menambahkan berita. Silakan coba lagi.');
+        Log::shouldHaveReceived('error')->once();
     }
 
     /**
@@ -323,10 +327,12 @@ class BeritaCrudTest extends TestCase
             'status' => 'draft',
         ];
 
+        Log::spy();
         $response = $this->put(route('admin.berita.update', $berita), $data);
 
         $response->assertRedirect();
-        $response->assertSessionHas('error', 'Terjadi kesalahan: Update error');
+        $response->assertSessionHas('error', 'Terjadi kesalahan saat memperbarui berita. Silakan coba lagi.');
+        Log::shouldHaveReceived('error')->once();
     }
 
     /**
@@ -341,10 +347,12 @@ class BeritaCrudTest extends TestCase
             $mock->shouldReceive('deleteBerita')->andThrow(new \Exception('Delete error'));
         });
 
+        Log::spy();
         $response = $this->delete(route('admin.berita.destroy', $berita));
 
         $response->assertRedirect();
-        $response->assertSessionHas('error', 'Terjadi kesalahan: Delete error');
+        $response->assertSessionHas('error', 'Terjadi kesalahan saat menghapus berita. Silakan coba lagi.');
+        Log::shouldHaveReceived('error')->once();
     }
 
     /**
@@ -358,12 +366,31 @@ class BeritaCrudTest extends TestCase
             $mock->shouldReceive('deleteBerita')->andThrow(new \Exception('Bulk delete error'));
         });
 
+        Log::spy();
         $response = $this->postJson(route('admin.berita.bulk-delete'), ['ids' => [1, 2]]);
 
         $response->assertStatus(500);
         $response->assertJson([
             'success' => false,
-            'message' => 'Terjadi kesalahan: Bulk delete error',
+            'message' => 'Terjadi kesalahan saat menghapus berita terpilih. Silakan coba lagi.',
         ]);
+        $this->assertStringNotContainsString('Bulk delete error', $response->json('message'));
+        Log::shouldHaveReceived('error')->once();
+    }
+
+    public function test_bulk_delete_rejects_invalid_ids(): void
+    {
+        $this->actingAs($this->admin, 'admin');
+        $berita = Berita::factory()->create(['admin_id' => $this->admin->id]);
+
+        foreach ([[], 'bukan-array', ['abc'], [$berita->id, $berita->id]] as $invalidIds) {
+            $response = $this->postJson(route('admin.berita.bulk-delete'), ['ids' => $invalidIds]);
+
+            $response->assertStatus(422)
+                ->assertJson(['success' => false])
+                ->assertJsonStructure(['message', 'errors']);
+        }
+
+        $this->assertDatabaseHas('berita', ['id' => $berita->id]);
     }
 }

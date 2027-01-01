@@ -8,6 +8,7 @@ use App\Models\PotensiDesaFoto;
 use App\Services\ImageUploadService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -303,10 +304,42 @@ class PotensiCrudTest extends TestCase
 
         $response = $this->postJson(route('admin.potensi.bulk-delete'), ['ids' => []]);
 
-        $response->assertStatus(400);
+        $response->assertStatus(422);
         $response->assertJson([
             'success' => false,
-            'message' => 'Tidak ada potensi yang dipilih',
+            'message' => 'Tidak ada potensi yang dipilih.',
+        ]);
+        $response->assertJsonStructure(['errors']);
+    }
+
+    public function test_admin_bulk_delete_potensi_rejects_invalid_ids(): void
+    {
+        $this->actingAs($this->admin, 'admin');
+        $potensi = PotensiDesa::factory()->create();
+
+        foreach (['bukan-array', ['abc'], [$potensi->id, $potensi->id]] as $invalidIds) {
+            $response = $this->postJson(route('admin.potensi.bulk-delete'), ['ids' => $invalidIds]);
+
+            $response->assertStatus(422)
+                ->assertJson(['success' => false])
+                ->assertJsonStructure(['message', 'errors']);
+        }
+
+        $this->assertDatabaseHas('potensi_desa', ['id' => $potensi->id]);
+    }
+
+    public function test_admin_bulk_delete_potensi_reports_actual_deleted_count(): void
+    {
+        $this->actingAs($this->admin, 'admin');
+        $potensi = PotensiDesa::factory()->create();
+
+        $response = $this->postJson(route('admin.potensi.bulk-delete'), [
+            'ids' => [$potensi->id, 999999],
+        ]);
+
+        $response->assertOk()->assertJson([
+            'success' => true,
+            'message' => '1 potensi berhasil dihapus.',
         ]);
     }
 
@@ -342,6 +375,7 @@ class PotensiCrudTest extends TestCase
             $mock->shouldReceive('upload')->andThrow(new \Exception('Upload error'));
         });
 
+        Log::spy();
         $response = $this->post(route('admin.potensi.store'), [
             'nama' => 'Potensi Error',
             'kategori' => 'pertanian',
@@ -353,7 +387,8 @@ class PotensiCrudTest extends TestCase
         ]);
 
         $response->assertRedirect();
-        $response->assertSessionHas('error', 'Terjadi kesalahan: Upload error');
+        $response->assertSessionHas('error', 'Terjadi kesalahan saat menambahkan potensi. Silakan coba lagi.');
+        Log::shouldHaveReceived('error')->once();
     }
 
     /**
@@ -369,6 +404,7 @@ class PotensiCrudTest extends TestCase
             $mock->shouldReceive('upload')->andThrow(new \Exception('Upload error'));
         });
 
+        Log::spy();
         $response = $this->put(route('admin.potensi.update', $potensi), [
             'nama' => 'Updated Potensi',
             'kategori' => 'pertanian',
@@ -380,7 +416,8 @@ class PotensiCrudTest extends TestCase
         ]);
 
         $response->assertRedirect();
-        $response->assertSessionHas('error', 'Terjadi kesalahan: Upload error');
+        $response->assertSessionHas('error', 'Terjadi kesalahan saat memperbarui potensi. Silakan coba lagi.');
+        Log::shouldHaveReceived('error')->once();
     }
 
     /**
@@ -395,10 +432,12 @@ class PotensiCrudTest extends TestCase
             $mock->shouldReceive('delete')->andThrow(new \Exception('Delete error'));
         });
 
+        Log::spy();
         $response = $this->delete(route('admin.potensi.destroy', $potensi));
 
         $response->assertRedirect();
-        $response->assertSessionHas('error', 'Terjadi kesalahan: Delete error');
+        $response->assertSessionHas('error', 'Terjadi kesalahan saat menghapus potensi. Silakan coba lagi.');
+        Log::shouldHaveReceived('error')->once();
     }
 
     /**
@@ -408,14 +447,17 @@ class PotensiCrudTest extends TestCase
     {
         $this->actingAs($this->admin, 'admin');
 
+        Log::spy();
         // Delete a non-existent ID to trigger Exception
         $response = $this->deleteJson(route('admin.potensi.foto.delete', 9999));
 
         $response->assertStatus(500);
         $response->assertJson([
             'success' => false,
-            'message' => 'Gagal menghapus foto: No query results for model [App\\Models\\PotensiDesaFoto] 9999',
+            'message' => 'Gagal menghapus foto. Silakan coba lagi.',
         ]);
+        $this->assertStringNotContainsString('PotensiDesaFoto', $response->json('message'));
+        Log::shouldHaveReceived('error')->once();
     }
 
     /**
@@ -430,13 +472,16 @@ class PotensiCrudTest extends TestCase
             $mock->shouldReceive('delete')->andThrow(new \Exception('Delete error'));
         });
 
+        Log::spy();
         $response = $this->postJson(route('admin.potensi.bulk-delete'), ['ids' => [$potensi->id]]);
 
         $response->assertStatus(500);
         $response->assertJson([
             'success' => false,
-            'message' => 'Terjadi kesalahan: Delete error',
+            'message' => 'Terjadi kesalahan saat menghapus potensi terpilih. Silakan coba lagi.',
         ]);
+        $this->assertStringNotContainsString('Delete error', $response->json('message'));
+        Log::shouldHaveReceived('error')->once();
     }
 
     // ==================== HTML SANITIZATION (XSS PROTECTION) ====================

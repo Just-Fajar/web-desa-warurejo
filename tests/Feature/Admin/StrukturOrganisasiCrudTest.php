@@ -7,6 +7,7 @@ use App\Models\StrukturOrganisasi;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -244,8 +245,43 @@ class StrukturOrganisasiCrudTest extends TestCase
         $response = $this->actingAs($this->admin, 'admin')
             ->postJson(route('admin.struktur-organisasi.bulk-delete'), ['ids' => []]);
 
-        $response->assertStatus(400);
-        $response->assertJson(['success' => false]);
+        $response->assertStatus(422)
+            ->assertJson(['success' => false])
+            ->assertJsonStructure(['message', 'errors']);
+    }
+
+    public function test_bulk_delete_rejects_invalid_ids(): void
+    {
+        $item = StrukturOrganisasi::factory()->create();
+
+        foreach (['bukan-array', ['abc'], [$item->id, $item->id]] as $invalidIds) {
+            $response = $this->actingAs($this->admin, 'admin')
+                ->postJson(route('admin.struktur-organisasi.bulk-delete'), ['ids' => $invalidIds]);
+
+            $response->assertStatus(422)
+                ->assertJson(['success' => false])
+                ->assertJsonStructure(['message', 'errors']);
+        }
+
+        $this->assertDatabaseHas('struktur_organisasi', ['id' => $item->id]);
+    }
+
+    public function test_bulk_delete_exception_hides_internal_details(): void
+    {
+        Log::spy();
+
+        $response = $this->actingAs($this->admin, 'admin')
+            ->postJson(route('admin.struktur-organisasi.bulk-delete'), [
+                'ids' => [999999],
+            ]);
+
+        $response->assertStatus(500)
+            ->assertJson([
+                'success' => false,
+                'message' => 'Terjadi kesalahan saat menghapus anggota struktur organisasi terpilih. Silakan coba lagi.',
+            ]);
+        $this->assertStringNotContainsString('StrukturOrganisasi', $response->json('message'));
+        Log::shouldHaveReceived('error');
     }
 
     public function test_store_clears_struktur_organisasi_and_home_sotk_list_cache(): void

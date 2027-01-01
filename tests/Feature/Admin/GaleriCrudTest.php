@@ -8,6 +8,7 @@ use App\Services\ImageUploadService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -314,10 +315,42 @@ class GaleriCrudTest extends TestCase
 
         $response = $this->postJson(route('admin.galeri.bulk-delete'), ['ids' => []]);
 
-        $response->assertStatus(400);
+        $response->assertStatus(422);
         $response->assertJson([
             'success' => false,
-            'message' => 'Tidak ada galeri yang dipilih',
+            'message' => 'Tidak ada galeri yang dipilih.',
+        ]);
+        $response->assertJsonStructure(['errors']);
+    }
+
+    public function test_admin_bulk_delete_galeri_rejects_invalid_ids(): void
+    {
+        $this->actingAs($this->admin, 'admin');
+        $galeri = Galeri::factory()->create();
+
+        foreach (['bukan-array', ['abc'], [$galeri->id, $galeri->id]] as $invalidIds) {
+            $response = $this->postJson(route('admin.galeri.bulk-delete'), ['ids' => $invalidIds]);
+
+            $response->assertStatus(422)
+                ->assertJson(['success' => false])
+                ->assertJsonStructure(['message', 'errors']);
+        }
+
+        $this->assertDatabaseHas('galeri', ['id' => $galeri->id]);
+    }
+
+    public function test_admin_bulk_delete_galeri_reports_actual_deleted_count(): void
+    {
+        $this->actingAs($this->admin, 'admin');
+        $galeri = Galeri::factory()->create();
+
+        $response = $this->postJson(route('admin.galeri.bulk-delete'), [
+            'ids' => [$galeri->id, 999999],
+        ]);
+
+        $response->assertOk()->assertJson([
+            'success' => true,
+            'message' => '1 galeri berhasil dihapus.',
         ]);
     }
 
@@ -343,10 +376,12 @@ class GaleriCrudTest extends TestCase
             'tanggal' => now()->format('Y-m-d'),
         ];
 
+        Log::spy();
         $response = $this->post(route('admin.galeri.store'), $data);
 
         $response->assertRedirect();
-        $response->assertSessionHas('error', 'Terjadi kesalahan: Upload failed');
+        $response->assertSessionHas('error', 'Terjadi kesalahan saat menambahkan galeri. Silakan coba lagi.');
+        Log::shouldHaveReceived('error')->once();
 
         $this->assertDatabaseMissing('galeri', [
             'judul' => 'Galeri Exception',
@@ -366,6 +401,7 @@ class GaleriCrudTest extends TestCase
             $mock->shouldReceive('upload')->andThrow(new \Exception('Upload failed'));
         });
 
+        Log::spy();
         $response = $this->put(route('admin.galeri.update', $galeri), [
             'judul' => 'Updated Title',
             'kategori' => $galeri->kategori,
@@ -375,7 +411,8 @@ class GaleriCrudTest extends TestCase
         ]);
 
         $response->assertRedirect();
-        $response->assertSessionHas('error', 'Terjadi kesalahan: Upload failed');
+        $response->assertSessionHas('error', 'Terjadi kesalahan saat memperbarui galeri. Silakan coba lagi.');
+        Log::shouldHaveReceived('error')->once();
     }
 
     /**
@@ -390,10 +427,12 @@ class GaleriCrudTest extends TestCase
             $mock->shouldReceive('delete')->andThrow(new \Exception('Delete failed'));
         });
 
+        Log::spy();
         $response = $this->delete(route('admin.galeri.destroy', $galeri));
 
         $response->assertRedirect();
-        $response->assertSessionHas('error', 'Terjadi kesalahan: Delete failed');
+        $response->assertSessionHas('error', 'Terjadi kesalahan saat menghapus galeri. Silakan coba lagi.');
+        Log::shouldHaveReceived('error')->once();
     }
 
     /**
@@ -408,13 +447,16 @@ class GaleriCrudTest extends TestCase
             $mock->shouldReceive('delete')->andThrow(new \Exception('Delete failed'));
         });
 
+        Log::spy();
         $response = $this->postJson(route('admin.galeri.bulk-delete'), ['ids' => [$galeri->id]]);
 
         $response->assertStatus(500);
         $response->assertJson([
             'success' => false,
-            'message' => 'Terjadi kesalahan: Delete failed',
+            'message' => 'Terjadi kesalahan saat menghapus galeri terpilih. Silakan coba lagi.',
         ]);
+        $this->assertStringNotContainsString('Delete failed', $response->json('message'));
+        Log::shouldHaveReceived('error')->once();
     }
 
     public function test_destroy_deletes_images_and_thumbnails(): void

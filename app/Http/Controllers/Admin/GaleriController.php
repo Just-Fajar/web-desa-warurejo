@@ -10,7 +10,9 @@ use App\Services\ImageUploadService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 
 class GaleriController extends Controller
 {
@@ -116,11 +118,12 @@ class GaleriController extends Controller
                 ->with('success', 'Galeri berhasil ditambahkan!');
         } catch (\Exception $e) {
             DB::rollBack();
+            Log::error('Gagal menambahkan galeri', ['exception' => $e]);
 
             return redirect()
                 ->back()
                 ->withInput()
-                ->with('error', 'Terjadi kesalahan: '.$e->getMessage());
+                ->with('error', 'Terjadi kesalahan saat menambahkan galeri. Silakan coba lagi.');
         }
     }
 
@@ -188,10 +191,12 @@ class GaleriController extends Controller
                 ->route('admin.galeri.index')
                 ->with('success', 'Galeri berhasil diperbarui!');
         } catch (\Exception $e) {
+            Log::error('Gagal memperbarui galeri', ['id' => $galeri->id, 'exception' => $e]);
+
             return redirect()
                 ->back()
                 ->withInput()
-                ->with('error', 'Terjadi kesalahan: '.$e->getMessage());
+                ->with('error', 'Terjadi kesalahan saat memperbarui galeri. Silakan coba lagi.');
         }
     }
 
@@ -222,9 +227,11 @@ class GaleriController extends Controller
                 ->route('admin.galeri.index')
                 ->with('success', 'Galeri berhasil dihapus!');
         } catch (\Exception $e) {
+            Log::error('Gagal menghapus galeri', ['id' => $galeri->id, 'exception' => $e]);
+
             return redirect()
                 ->back()
-                ->with('error', 'Terjadi kesalahan: '.$e->getMessage());
+                ->with('error', 'Terjadi kesalahan saat menghapus galeri. Silakan coba lagi.');
         }
     }
 
@@ -236,15 +243,27 @@ class GaleriController extends Controller
      */
     public function bulkDelete(Request $request)
     {
-        try {
-            $ids = $request->input('ids', []);
+        $validator = Validator::make($request->all(), [
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer|distinct',
+        ], [
+            'ids.required' => 'Tidak ada galeri yang dipilih.',
+            'ids.array' => 'Format daftar ID tidak valid.',
+            'ids.min' => 'Tidak ada galeri yang dipilih.',
+            'ids.*.integer' => 'Setiap ID harus berupa angka.',
+            'ids.*.distinct' => 'Daftar ID tidak boleh duplikat.',
+        ]);
 
-            if (empty($ids)) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Tidak ada galeri yang dipilih',
-                ], 400);
-            }
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        try {
+            $ids = $validator->validated()['ids'];
 
             $galeriList = Galeri::with('images')->whereIn('id', $ids)->get();
 
@@ -259,19 +278,21 @@ class GaleriController extends Controller
             }
 
             // Delete records
-            Galeri::whereIn('id', $ids)->delete();
+            $deletedCount = Galeri::whereIn('id', $ids)->delete();
 
             // Clear cache
             $this->clearCache();
 
             return response()->json([
                 'success' => true,
-                'message' => count($ids).' galeri berhasil dihapus',
+                'message' => "{$deletedCount} galeri berhasil dihapus.",
             ]);
         } catch (\Exception $e) {
+            Log::error('Gagal menghapus beberapa galeri', ['exception' => $e]);
+
             return response()->json([
                 'success' => false,
-                'message' => 'Terjadi kesalahan: '.$e->getMessage(),
+                'message' => 'Terjadi kesalahan saat menghapus galeri terpilih. Silakan coba lagi.',
             ], 500);
         }
     }
@@ -295,9 +316,11 @@ class GaleriController extends Controller
                 'message' => 'Foto berhasil dihapus',
             ]);
         } catch (\Exception $e) {
+            Log::error('Gagal menghapus foto galeri', ['id' => $id, 'exception' => $e]);
+
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal menghapus foto: '.$e->getMessage(),
+                'message' => 'Gagal menghapus foto. Silakan coba lagi.',
             ], 500);
         }
     }

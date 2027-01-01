@@ -7,6 +7,8 @@ use App\Http\Requests\StrukturOrganisasiRequest;
 use App\Models\StrukturOrganisasi;
 use App\Services\StrukturOrganisasiService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
 
 class StrukturOrganisasiController extends Controller
 {
@@ -77,10 +79,12 @@ class StrukturOrganisasiController extends Controller
                 ->route('admin.struktur-organisasi.index')
                 ->with('success', 'Anggota struktur organisasi berhasil ditambahkan.');
         } catch (\Exception $e) {
+            Log::error('Gagal menambahkan struktur organisasi', ['exception' => $e]);
+
             return redirect()
                 ->back()
                 ->withInput()
-                ->with('error', 'Terjadi kesalahan: '.$e->getMessage());
+                ->with('error', 'Terjadi kesalahan saat menambahkan anggota struktur organisasi. Silakan coba lagi.');
         }
     }
 
@@ -138,10 +142,12 @@ class StrukturOrganisasiController extends Controller
                 ->route('admin.struktur-organisasi.index')
                 ->with('success', 'Anggota struktur organisasi berhasil diperbarui.');
         } catch (\Exception $e) {
+            Log::error('Gagal memperbarui struktur organisasi', ['id' => $id, 'exception' => $e]);
+
             return redirect()
                 ->back()
                 ->withInput()
-                ->with('error', 'Terjadi kesalahan: '.$e->getMessage());
+                ->with('error', 'Terjadi kesalahan saat memperbarui anggota struktur organisasi. Silakan coba lagi.');
         }
     }
 
@@ -159,9 +165,11 @@ class StrukturOrganisasiController extends Controller
                 ->route('admin.struktur-organisasi.index')
                 ->with('success', 'Anggota struktur organisasi berhasil dihapus.');
         } catch (\Exception $e) {
+            Log::error('Gagal menghapus struktur organisasi', ['id' => $id, 'exception' => $e]);
+
             return redirect()
                 ->back()
-                ->with('error', 'Terjadi kesalahan: '.$e->getMessage());
+                ->with('error', 'Terjadi kesalahan saat menghapus anggota struktur organisasi. Silakan coba lagi.');
         }
     }
 
@@ -173,26 +181,40 @@ class StrukturOrganisasiController extends Controller
      */
     public function bulkDelete(Request $request)
     {
-        try {
-            $ids = $request->input('ids', []);
+        $validator = Validator::make($request->all(), [
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer|distinct',
+        ], [
+            'ids.required' => 'Tidak ada item yang dipilih.',
+            'ids.array' => 'Format daftar ID tidak valid.',
+            'ids.min' => 'Tidak ada item yang dipilih.',
+            'ids.*.integer' => 'Setiap ID harus berupa angka.',
+            'ids.*.distinct' => 'Daftar ID tidak boleh duplikat.',
+        ]);
 
-            if (empty($ids)) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Tidak ada item yang dipilih',
-                ], 400);
-            }
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        try {
+            $ids = $validator->validated()['ids'];
 
             $this->strukturOrganisasiService->bulkDelete($ids);
 
             return response()->json([
                 'success' => true,
-                'message' => count($ids).' anggota struktur organisasi berhasil dihapus',
+                'message' => count($ids).' anggota struktur organisasi berhasil dihapus.',
             ]);
         } catch (\Exception $e) {
+            Log::error('Gagal menghapus beberapa struktur organisasi', ['exception' => $e]);
+
             return response()->json([
                 'success' => false,
-                'message' => 'Terjadi kesalahan: '.$e->getMessage(),
+                'message' => 'Terjadi kesalahan saat menghapus anggota struktur organisasi terpilih. Silakan coba lagi.',
             ], 500);
         }
     }

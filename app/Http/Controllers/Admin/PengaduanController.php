@@ -8,6 +8,7 @@ use App\Models\Pengaduan;
 use App\Models\PengaduanBalasan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 
 class PengaduanController extends Controller
 {
@@ -127,11 +128,26 @@ class PengaduanController extends Controller
      */
     public function bulkDelete(Request $request)
     {
-        $ids = $request->input('ids', []);
+        $validator = Validator::make($request->all(), [
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer|distinct',
+        ], [
+            'ids.required' => 'Tidak ada pengaduan yang dipilih.',
+            'ids.array' => 'Format daftar ID tidak valid.',
+            'ids.min' => 'Tidak ada pengaduan yang dipilih.',
+            'ids.*.integer' => 'Setiap ID harus berupa angka.',
+            'ids.*.distinct' => 'Daftar ID tidak boleh duplikat.',
+        ]);
 
-        if (empty($ids)) {
-            return response()->json(['success' => false, 'message' => 'Tidak ada pengaduan yang dipilih.']);
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+                'errors' => $validator->errors(),
+            ], 422);
         }
+
+        $ids = $validator->validated()['ids'];
 
         $pengaduanList = Pengaduan::with('balasan')->whereIn('id', $ids)->get();
 
@@ -151,9 +167,11 @@ class PengaduanController extends Controller
             $pengaduan->delete();
         }
 
+        $deletedCount = $pengaduanList->count();
+
         return response()->json([
             'success' => true,
-            'message' => count($ids).' pengaduan berhasil dihapus.',
+            'message' => "{$deletedCount} pengaduan berhasil dihapus.",
         ]);
     }
 }
