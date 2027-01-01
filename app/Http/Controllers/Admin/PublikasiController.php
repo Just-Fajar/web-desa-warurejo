@@ -8,6 +8,7 @@ use App\Models\Publikasi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 
 class PublikasiController extends Controller
 {
@@ -209,11 +210,26 @@ class PublikasiController extends Controller
      */
     public function bulkDelete(Request $request)
     {
-        $ids = $request->ids;
+        $validator = Validator::make($request->all(), [
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer|distinct',
+        ], [
+            'ids.required' => 'Tidak ada publikasi yang dipilih.',
+            'ids.array' => 'Format daftar ID tidak valid.',
+            'ids.min' => 'Tidak ada publikasi yang dipilih.',
+            'ids.*.integer' => 'Setiap ID harus berupa angka.',
+            'ids.*.distinct' => 'Daftar ID tidak boleh duplikat.',
+        ]);
 
-        if (empty($ids)) {
-            return response()->json(['success' => false, 'message' => 'Tidak ada publikasi yang dipilih']);
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+                'errors' => $validator->errors(),
+            ], 422);
         }
+
+        $ids = $validator->validated()['ids'];
 
         $publikasi = Publikasi::whereIn('id', $ids)->get();
 
@@ -232,6 +248,11 @@ class PublikasiController extends Controller
         Cache::forget('home.publikasi');
         Cache::forget('profil_desa');
 
-        return response()->json(['success' => true, 'message' => count($ids).' publikasi berhasil dihapus']);
+        $deletedCount = $publikasi->count();
+
+        return response()->json([
+            'success' => true,
+            'message' => "{$deletedCount} publikasi berhasil dihapus.",
+        ]);
     }
 }

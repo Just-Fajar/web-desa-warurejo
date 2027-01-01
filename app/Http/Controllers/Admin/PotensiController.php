@@ -10,6 +10,8 @@ use App\Services\HtmlSanitizerService;
 use App\Services\ImageUploadService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
 
 class PotensiController extends Controller
 {
@@ -130,10 +132,12 @@ class PotensiController extends Controller
                 ->route('admin.potensi.index')
                 ->with('success', 'Potensi berhasil ditambahkan!');
         } catch (\Exception $e) {
+            Log::error('Gagal menambahkan potensi', ['exception' => $e]);
+
             return redirect()
                 ->back()
                 ->withInput()
-                ->with('error', 'Terjadi kesalahan: '.$e->getMessage());
+                ->with('error', 'Terjadi kesalahan saat menambahkan potensi. Silakan coba lagi.');
         }
     }
 
@@ -228,10 +232,12 @@ class PotensiController extends Controller
                 ->route('admin.potensi.index')
                 ->with('success', 'Potensi berhasil diperbarui!');
         } catch (\Exception $e) {
+            Log::error('Gagal memperbarui potensi', ['id' => $potensi->id, 'exception' => $e]);
+
             return redirect()
                 ->back()
                 ->withInput()
-                ->with('error', 'Terjadi kesalahan: '.$e->getMessage());
+                ->with('error', 'Terjadi kesalahan saat memperbarui potensi. Silakan coba lagi.');
         }
     }
 
@@ -264,9 +270,11 @@ class PotensiController extends Controller
                 ->route('admin.potensi.index')
                 ->with('success', 'Potensi berhasil dihapus!');
         } catch (\Exception $e) {
+            Log::error('Gagal menghapus potensi', ['id' => $potensi->id, 'exception' => $e]);
+
             return redirect()
                 ->back()
-                ->with('error', 'Terjadi kesalahan: '.$e->getMessage());
+                ->with('error', 'Terjadi kesalahan saat menghapus potensi. Silakan coba lagi.');
         }
     }
 
@@ -290,9 +298,11 @@ class PotensiController extends Controller
                 'message' => 'Foto berhasil dihapus',
             ]);
         } catch (\Exception $e) {
+            Log::error('Gagal menghapus foto potensi', ['id' => $id, 'exception' => $e]);
+
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal menghapus foto: '.$e->getMessage(),
+                'message' => 'Gagal menghapus foto. Silakan coba lagi.',
             ], 500);
         }
     }
@@ -305,15 +315,27 @@ class PotensiController extends Controller
      */
     public function bulkDelete(Request $request)
     {
-        try {
-            $ids = $request->input('ids', []);
+        $validator = Validator::make($request->all(), [
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer|distinct',
+        ], [
+            'ids.required' => 'Tidak ada potensi yang dipilih.',
+            'ids.array' => 'Format daftar ID tidak valid.',
+            'ids.min' => 'Tidak ada potensi yang dipilih.',
+            'ids.*.integer' => 'Setiap ID harus berupa angka.',
+            'ids.*.distinct' => 'Daftar ID tidak boleh duplikat.',
+        ]);
 
-            if (empty($ids)) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Tidak ada potensi yang dipilih',
-                ], 400);
-            }
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        try {
+            $ids = $validator->validated()['ids'];
 
             $potensiList = PotensiDesa::with('fotoGaleri')->whereIn('id', $ids)->get();
 
@@ -328,7 +350,7 @@ class PotensiController extends Controller
             }
 
             // Delete records (cascade will handle foto)
-            PotensiDesa::whereIn('id', $ids)->delete();
+            $deletedCount = PotensiDesa::whereIn('id', $ids)->delete();
 
             // Clear cache
             Cache::forget('home.potensi');
@@ -337,12 +359,14 @@ class PotensiController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => count($ids).' potensi berhasil dihapus',
+                'message' => "{$deletedCount} potensi berhasil dihapus.",
             ]);
         } catch (\Exception $e) {
+            Log::error('Gagal menghapus beberapa potensi', ['exception' => $e]);
+
             return response()->json([
                 'success' => false,
-                'message' => 'Terjadi kesalahan: '.$e->getMessage(),
+                'message' => 'Terjadi kesalahan saat menghapus potensi terpilih. Silakan coba lagi.',
             ], 500);
         }
     }

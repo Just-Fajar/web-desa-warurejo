@@ -253,7 +253,41 @@ class PengaduanAdminTest extends TestCase
         $response = $this->actingAs($this->admin, 'admin')
             ->postJson(route('admin.pengaduan.bulk-delete'), ['ids' => []]);
 
-        $response->assertJson(['success' => false]);
+        $response->assertStatus(422)
+            ->assertJson(['success' => false])
+            ->assertJsonStructure(['message', 'errors']);
+    }
+
+    public function test_bulk_delete_rejects_invalid_ids(): void
+    {
+        $pengaduan = Pengaduan::factory()->create();
+
+        foreach (['bukan-array', ['abc'], [$pengaduan->id, $pengaduan->id]] as $invalidIds) {
+            $response = $this->actingAs($this->admin, 'admin')
+                ->postJson(route('admin.pengaduan.bulk-delete'), ['ids' => $invalidIds]);
+
+            $response->assertStatus(422)
+                ->assertJson(['success' => false])
+                ->assertJsonStructure(['message', 'errors']);
+        }
+
+        $this->assertDatabaseHas('pengaduan', ['id' => $pengaduan->id]);
+    }
+
+    public function test_bulk_delete_reports_actual_deleted_count(): void
+    {
+        Storage::fake('public');
+        $pengaduan = Pengaduan::factory()->create();
+
+        $response = $this->actingAs($this->admin, 'admin')
+            ->postJson(route('admin.pengaduan.bulk-delete'), [
+                'ids' => [$pengaduan->id, 999999],
+            ]);
+
+        $response->assertOk()->assertJson([
+            'success' => true,
+            'message' => '1 pengaduan berhasil dihapus.',
+        ]);
     }
 
     public function test_bulk_delete_removes_pengaduan_and_balasan_lampiran(): void

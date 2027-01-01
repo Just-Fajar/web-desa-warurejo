@@ -390,9 +390,41 @@ class PublikasiCrudTest extends TestCase
             'ids' => [],
         ]);
 
-        $response->assertJson([
+        $response->assertStatus(422)->assertJson([
             'success' => false,
-            'message' => 'Tidak ada publikasi yang dipilih',
+            'message' => 'Tidak ada publikasi yang dipilih.',
+        ])->assertJsonStructure(['errors']);
+    }
+
+    public function test_admin_bulk_delete_publikasi_rejects_invalid_ids(): void
+    {
+        $this->actingAs($this->admin, 'admin');
+        $pub = Publikasi::factory()->create();
+
+        foreach (['bukan-array', ['abc'], [$pub->id, $pub->id]] as $invalidIds) {
+            $response = $this->postJson(route('admin.publikasi.bulk-delete'), ['ids' => $invalidIds]);
+
+            $response->assertStatus(422)
+                ->assertJson(['success' => false])
+                ->assertJsonStructure(['message', 'errors']);
+        }
+
+        $this->assertDatabaseHas('publikasis', ['id' => $pub->id]);
+    }
+
+    public function test_admin_bulk_delete_publikasi_reports_actual_deleted_count(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->admin, 'admin');
+        $pub = Publikasi::factory()->create();
+
+        $response = $this->postJson(route('admin.publikasi.bulk-delete'), [
+            'ids' => [$pub->id, 999999],
+        ]);
+
+        $response->assertOk()->assertJson([
+            'success' => true,
+            'message' => '1 publikasi berhasil dihapus.',
         ]);
     }
 

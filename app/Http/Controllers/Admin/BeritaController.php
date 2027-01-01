@@ -7,6 +7,8 @@ use App\Http\Requests\BeritaRequest;
 use App\Services\BeritaService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
 
 class BeritaController extends Controller
 {
@@ -61,10 +63,12 @@ class BeritaController extends Controller
                 ->route('admin.berita.index')
                 ->with('success', 'Berita berhasil ditambahkan.');
         } catch (\Exception $e) {
+            Log::error('Gagal menambahkan berita', ['exception' => $e]);
+
             return redirect()
                 ->back()
                 ->withInput()
-                ->with('error', 'Terjadi kesalahan: '.$e->getMessage());
+                ->with('error', 'Terjadi kesalahan saat menambahkan berita. Silakan coba lagi.');
         }
     }
 
@@ -107,10 +111,12 @@ class BeritaController extends Controller
                 ->route('admin.berita.index')
                 ->with('success', 'Berita berhasil diperbarui.');
         } catch (\Exception $e) {
+            Log::error('Gagal memperbarui berita', ['id' => $id, 'exception' => $e]);
+
             return redirect()
                 ->back()
                 ->withInput()
-                ->with('error', 'Terjadi kesalahan: '.$e->getMessage());
+                ->with('error', 'Terjadi kesalahan saat memperbarui berita. Silakan coba lagi.');
         }
     }
 
@@ -128,9 +134,11 @@ class BeritaController extends Controller
                 ->route('admin.berita.index')
                 ->with('success', 'Berita berhasil dihapus.');
         } catch (\Exception $e) {
+            Log::error('Gagal menghapus berita', ['id' => $id, 'exception' => $e]);
+
             return redirect()
                 ->back()
-                ->with('error', 'Terjadi kesalahan: '.$e->getMessage());
+                ->with('error', 'Terjadi kesalahan saat menghapus berita. Silakan coba lagi.');
         }
     }
 
@@ -143,19 +151,31 @@ class BeritaController extends Controller
      */
     public function bulkDelete(Request $request)
     {
-        try {
-            $ids = $request->input('ids', []);
+        $validator = Validator::make($request->all(), [
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer|distinct',
+        ], [
+            'ids.required' => 'Tidak ada berita yang dipilih.',
+            'ids.array' => 'Format daftar ID tidak valid.',
+            'ids.min' => 'Tidak ada berita yang dipilih.',
+            'ids.*.integer' => 'Setiap ID harus berupa angka.',
+            'ids.*.distinct' => 'Daftar ID tidak boleh duplikat.',
+        ]);
 
-            if (empty($ids)) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Tidak ada berita yang dipilih.',
-                ], 400);
-            }
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        try {
+            $ids = $validator->validated()['ids'];
 
             $count = 0;
             foreach ($ids as $id) {
-                $this->beritaService->deleteBerita($id);
+                $this->beritaService->deleteBerita((int) $id);
                 $count++;
             }
 
@@ -164,9 +184,11 @@ class BeritaController extends Controller
                 'message' => "{$count} berita berhasil dihapus.",
             ]);
         } catch (\Exception $e) {
+            Log::error('Gagal menghapus beberapa berita', ['exception' => $e]);
+
             return response()->json([
                 'success' => false,
-                'message' => 'Terjadi kesalahan: '.$e->getMessage(),
+                'message' => 'Terjadi kesalahan saat menghapus berita terpilih. Silakan coba lagi.',
             ], 500);
         }
     }
