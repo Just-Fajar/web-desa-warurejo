@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.8](https://github.com/Just-Fajar/web-desa-warurejo/compare/v1.0.7...v1.0.8) (2027-01-01)
+
+
+### Bug Fixes
+
+* **security:** validate bulkDelete ids and hide admin exception details ([4044be8](https://github.com/Just-Fajar/web-desa-warurejo/commit/4044be85d55791c887fa01bd190e71d1f3b13f5f))
+* **security:** validate bulkDelete ids and hide admin exception details ([4510166](https://github.com/Just-Fajar/web-desa-warurejo/commit/4510166e2dd50332af8ededf0aeda2882b0800af)), refs [#43](https://github.com/Just-Fajar/web-desa-warurejo/issues/43)
+
 ## [1.0.7](https://github.com/Just-Fajar/web-desa-warurejo/compare/v1.0.6...v1.0.7) (2026-12-31)
 
 
