@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.9](https://github.com/Just-Fajar/web-desa-warurejo/compare/v1.0.8...v1.0.9) (2027-01-02)
+
+
+### Bug Fixes
+
+* **privacy:** anonymize IPv6 and skip utility routes and bots in Trac… ([21bec36](https://github.com/Just-Fajar/web-desa-warurejo/commit/21bec369f54ae0a0a8cce7f75314a8a5e51675cd))
+* **privacy:** anonymize IPv6 and skip utility routes and bots in TrackVisitor ([85fdf80](https://github.com/Just-Fajar/web-desa-warurejo/commit/85fdf808196d2dc186500ccc61152efbd14fe98f)), refs [#44](https://github.com/Just-Fajar/web-desa-warurejo/issues/44)
+
 ## [1.0.8](https://github.com/Just-Fajar/web-desa-warurejo/compare/v1.0.7...v1.0.8) (2027-01-01)
 
 
